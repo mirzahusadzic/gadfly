@@ -327,13 +327,13 @@ def _harness(name):
 
 
 def test_the_doll_stage_keeps_to_what_the_reader_picked():
-    # the stage driven in Node (tests/stage_harness.mjs): a walked doll
-    # picked holds the view, and later trials paint nothing on it; a climb
-    # under way stops when a reader takes over; the gate's mark stays through
-    # Back and Next until a doll is picked (pass 11, F7, F9, F10)
+    # the stage driven in Node (tests/stage_harness.mjs): a walked doll is a
+    # picture, never picked, so the selection never leaves the doll whose
+    # frame plays for one with no run; a climb under way stops when a reader
+    # takes over; the gate's mark stays through Back and Next until a doll is
+    # picked (pass 11, F7, F9, F10)
     seen = _harness("stage_harness")
-    assert seen["walked"]["asked"] == [["hold"]] and seen["walked"]["amaniTrimCut"] is False
-    assert seen["walked"]["caption"].startswith("Amani is walked, never asked")
+    assert seen["walked"] == {"tag": "div", "asked": [], "amaniTrimCut": False, "kiranStays": True}
     assert seen["takeover"] == {"asked": [["select", "22-kiran-paper"]], "captionKept": True}
     assert seen["gate"] == {
         "afterGate": 1,
@@ -355,12 +355,15 @@ def test_the_selection_climbs_with_the_papers_words_doll_by_doll():
     assert climb["shown"] == {"pressed": ["Kiran"], "travelling": False}
 
 
-def test_kirans_two_frames_stay_on_the_stage_whichever_doll_plays():
-    # nothing comes and goes as the sequence moves on: the one played is pressed
+def test_every_frame_has_a_button_named_by_its_doll_the_one_played_pressed():
+    # nothing comes and goes as the sequence moves on: the one played is
+    # pressed, the story's start first, so a click always goes back to it
     variants = _harness("stage_harness")["variants"]
-    unpressed = [["With the paper", "false"], ["With a decoy too", "false"]]
-    assert variants["mirza"] == variants["amani"] == unpressed
-    assert variants["kiran"] == [["With the paper", "true"], ["With a decoy too", "false"]]
+    names = ["Mirza, holding the paper", "Kiran, with the paper", "Kiran, with a decoy too"]
+    assert variants["mirza"] == [[n, str(n.startswith("Mirza")).lower()] for n in names]
+    # a click on a walked doll changes nothing: Kiran's frame is still the one
+    kirans = [[n, str(n == "Kiran, with the paper").lower()] for n in names]
+    assert variants["kiran"] == variants["amani"] == kirans
 
 
 def test_each_visit_draws_the_dolls_names_and_colours_and_shows_them_as_read():
@@ -376,6 +379,7 @@ def test_each_visit_draws_the_dolls_names_and_colours_and_shows_them_as_read():
         "paper": True,
         "scarf": True,
         "renamedFrom": True,
+        "buttons": True,
         "asRead": {
             "names": ["Amani", "Kiran", "Sasha", "Robin", "Mirza"],
             "lines": True,
@@ -417,16 +421,35 @@ def test_a_hovered_line_shows_only_while_the_pointer_is_on_it():
     assert _harness("stage_harness")["hover"] == {"hovered": True, "restored": True}
 
 
-def test_a_readers_own_step_ends_the_doll_sequence():
+def test_a_readers_own_step_ends_the_doll_sequence_and_play_takes_it_up():
     # the verdict chip, as every reader's step, ends the sequence and tells
-    # the stage to stop; Play stops a climb under way and plays the frame
-    # again; a frame played to its end after the reader's step goes no
-    # further (pass 12, W2, W3)
+    # the stage to stop (pass 12, W2, W3); Play stops a climb under way,
+    # plays the frame again, and the sequence goes on from it to the climb
     assert _harness("watch_harness")["story"] == {
         "verdict": ["cancel"],
         "replay": ["cancel"],
-        "afterVerdictPlayed": [],
+        "afterVerdictPlayed": ["climb"],
         "back": ["cancel"],
+    }
+
+
+def test_the_doll_story_opens_and_plays_again_at_its_first_doll():
+    # an address naming a later frame opens the story at its first doll, so
+    # the climb is seen; a pick writes no address a reload would land past
+    # it in; Play again at the end of the last frame starts it over
+    seen = _harness("watch_harness")
+    assert seen["dollsOpen"] == ["22c-mirza-not-mine"]
+    assert seen["dollsWritten"] == []
+    assert seen["playedAgainFromTheEnd"] == ["22c-mirza-not-mine"]
+
+
+def test_a_frame_picked_again_opens_at_the_run_and_trial_it_was_left_at():
+    # Kiran's decoy left at run 3, trial 4; Kiran's other frame opens at its
+    # first; the decoy picked again opens where it was left
+    assert _harness("watch_harness")["backAgain"] == {
+        "leftAt": {"run": 2, "step": 3},
+        "other": {"run": 0, "step": 0},
+        "back": {"run": 2, "step": 3},
     }
 
 

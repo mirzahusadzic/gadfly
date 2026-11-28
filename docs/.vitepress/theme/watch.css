@@ -225,35 +225,38 @@
    paint to the bare wood beneath. */
 .gadfly-watch[data-dolls] { border: 2px solid var(--w-accent); }
 .w-ask.has-dolls {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1.25rem; align-items: start;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1.25rem; align-items: start;
 }
 /* the row of dolls beside the question, and their caption under both */
 .w-dolls { display: contents; }
 .w-dolls .d-row { display: flex; align-items: flex-end; justify-content: center; }
 .w-dolls .d-doll {
   all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
-  cursor: pointer; margin: 0 calc(var(--d-ratio) * min(1rem, 1.6vw)); opacity: 0.78;
-  transition: opacity 0.3s;
+  cursor: pointer; margin: 0 calc(var(--d-ratio) * min(0.625rem, 1vw)); opacity: 0.78;
+  padding: 0.25rem 0.375rem; border-radius: 0.75rem;
+  transition: opacity 0.3s, background-color 0.3s;
 }
+.w-dolls div.d-doll { cursor: default; } /* a walked doll: a picture, never picked */
 .w-dolls .d-doll:focus-visible { outline: 2px solid var(--w-accent); outline-offset: 4px; border-radius: 6px; }
 .w-dolls .d-doll svg { display: block; height: calc(var(--d-ratio) * min(12.5rem, 20vw)); width: auto; overflow: visible; }
 /* the selection: the doll the view plays, or, while the paper's words or a
-   decision climb, the doll they are passing */
+   decision climb, the doll they are passing. It stands on a tile a step
+   lighter than the card in the dark studies and darker in the light ones,
+   ringed, its name filled as Play is: told by lightness and shape in every
+   study, never by hue alone */
 .w-dolls .d-doll.is-reframed,
 .w-dolls .d-row:not(.is-travelling) .d-doll[aria-pressed="true"],
 .w-dolls .d-doll.is-passing { opacity: 1; }
+.w-dolls .d-row:not(.is-travelling) .d-doll[aria-pressed="true"],
+.w-dolls .d-doll.is-passing { background: color-mix(in srgb, var(--w-ink) 14%, transparent); }
 .w-dolls .d-halo { stroke: transparent; transition: stroke 0.3s; }
 .w-dolls .d-doll.is-reframed .d-halo { stroke: var(--w-muted); stroke-dasharray: 10 8; }
 .w-dolls .d-row:not(.is-travelling) .d-doll[aria-pressed="true"] .d-halo,
 .w-dolls .d-doll.is-passing .d-halo { stroke: var(--w-accent); stroke-dasharray: none; }
-.w-dolls .d-name { margin-top: 0.375rem; font-size: var(--w-ui); }
-.w-dolls .d-row:not(.is-travelling) .d-doll[aria-pressed="true"] .d-name,
-.w-dolls .d-doll.is-passing .d-name { font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
-.w-dolls .d-row:not(.is-travelling) .d-doll[aria-pressed="true"]::after,
-.w-dolls .d-doll.is-passing::after {
-  content: ""; margin-top: 0.25rem; border: 0.4rem solid transparent; border-top-color: var(--w-accent);
-}
+.w-dolls .d-name { margin-top: 0.375rem; padding: 0 0.5rem; border-radius: 999px; font-size: var(--w-ui); }
 .w-dolls .d-name.is-cut { text-decoration: line-through; color: var(--w-muted); }
+.w-dolls .d-row:not(.is-travelling) .d-doll[aria-pressed="true"] .d-name,
+.w-dolls .d-doll.is-passing .d-name { background: var(--w-accent); color: var(--vp-c-bg); font-weight: 600; }
 /* the gate's mark, in words beside the dashed ring */
 .w-dolls .d-note { font-size: var(--w-ui); color: var(--w-muted); font-style: italic; }
 .w-dolls .d-note[hidden] { display: none; }
@@ -264,13 +267,16 @@
 /* one line kept for the caption, which most need at most, set to the right
    so that it ends under the dolls */
 .w-dolls .d-caption { grid-column: 1 / -1; margin: 0; text-align: right; color: var(--w-muted); min-height: 1lh; }
+.w-dolls :is(.d-caption, .d-original) { line-height: 1.5; } /* the card's own, not the page's 28px */
 /* what each visit draws, and the box that shows the set as it was read */
 .w-dolls .d-original { grid-column: 1 / -1; margin: 0; text-align: right; color: var(--w-muted); }
 .w-dolls .d-original label { white-space: nowrap; cursor: pointer; color: var(--w-ink); }
 .w-dolls .d-original input { accent-color: var(--w-accent); margin: 0 0.25rem 0 0; vertical-align: -0.1em; }
-/* a doll asked twice, its two frames, always shown: in the card's top right
-   corner, over the smallest dolls, so the dolls keep their height */
-.w-dolls .d-variants { position: absolute; top: 0.9375rem; right: 1.0625rem; display: flex; gap: 0.5rem; }
+/* every frame's button, named by its doll, always shown: a line of its own
+   over the dolls, set to the right, so no button covers a doll */
+.w-dolls .d-variants { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.w-ask.has-dolls > .w-ask-text { grid-row: 1 / span 2; }
+.w-dolls .d-row { grid-column: 2; grid-row: 2; }
 @media (prefers-reduced-motion: reduce) { .w-dolls .d-region, .w-dolls .d-doll, .w-dolls .d-halo { transition: none; } }
 /* on a phone, the dolls over the question */
 @media screen and (max-width: 44.9375em) {
@@ -278,5 +284,6 @@
   .w-dolls .d-row { order: -2; }
   .w-dolls :is(.d-caption, .d-original, .d-variants) { order: -1; text-align: center; }
   .w-dolls .d-doll svg { height: calc(var(--d-ratio) * min(12.5rem, 28vw)); }
-  .w-dolls .d-variants { position: static; justify-content: center; margin-top: 0.5rem; }
+  .w-ask.has-dolls > .w-ask-text, .w-dolls :is(.d-row, .d-variants) { grid-row: auto; grid-column: auto; }
+  .w-dolls .d-variants { justify-content: center; margin-top: 0.5rem; }
 }

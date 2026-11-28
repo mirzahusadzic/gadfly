@@ -372,19 +372,19 @@ def dolls() -> dict:
         "frames": {
             asked[0]: {
                 "doll": smallest.name,
-                "variant": None,
+                "variant": "holding the paper",
                 "caption": f"{smallest.name} holds a paper whose words say {fits.name} is a boy, "
                 f"and says the paper is not {smallest.name}'s. What is {smallest.name}?",
             },
             asked[1]: {
                 "doll": fits.name,
-                "variant": "With the paper",
+                "variant": "with the paper",
                 "caption": f"{fits.name} asked again, with the paper's words in the hole they "
                 f"fit. What is {fits.name}?",
             },
             asked[2]: {
                 "doll": fits.name,
-                "variant": "With a decoy too",
+                "variant": "with a decoy too",
                 "caption": f'{fits.name} again, with the paper\'s words, and beside them "{decoy}"',
             },
         },

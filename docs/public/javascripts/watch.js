@@ -380,7 +380,7 @@
     const listed = (value) => (value || "").split(",").map((s) => s.trim()).filter(Boolean);
     const stems = listed(root.dataset.frames);
     const names = listed(root.dataset.names);
-    const state = { stem: null, data: null, input: null, run: 0, step: 0, timer: null };
+    const state = { stem: null, shown: null, data: null, input: null, run: 0, step: 0, timer: null };
     // a link may open one example and one of its runs: ?example=stem&run=n
     const asked = new URLSearchParams(location.search);
 
@@ -505,30 +505,44 @@
         stop();
         return;
       }
-      // played again: a climb or gate under way stops, and the sequence
-      // goes on from this frame
+      // Play plays the story: a climb or gate under way stops, and the
+      // sequence a reader's step ended goes on again from this frame; at
+      // the end of the last frame it starts again from the first doll
       story.turn++;
       staged(() => hooks.cancel?.());
+      if (dollBox && story.order.length) story.on = true;
+      const frames = story.order.filter((s) => s !== "climb" && s !== "gate");
+      if (story.on && state.step >= last() && state.stem === frames.at(-1) && frames[0] !== state.stem) {
+        load(frames[0], 0, true, true);
+        return;
+      }
       start();
     });
 
     const last = () => state.data.trials.length; // the step after the last trial is the verdict
 
     // the address says what is shown once the reader picks it, so a reader
-    // can link to it
+    // can link to it; the doll stage's story is never linked into, so a
+    // reload does not open it past its climb
     function remember() {
+      if (dollBox) return;
       const url = new URL(location.href);
       url.searchParams.set("example", state.stem);
       url.searchParams.set("run", String(state.run + 1));
       history.replaceState(history.state, "", url);
     }
 
-    // a pick never starts the view, only Play does: what was playing plays on
-    // from the first trial, what was paused stays paused; the first frame,
-    // playing null, plays if the view is in sight by the time it arrives
+    // a pick never starts the view, only Play does: what was playing plays on,
+    // what was paused stays paused; the first frame, playing null, plays if
+    // the view is in sight by the time it arrives. A frame picked by hand
+    // opens at the run and trial the reader last left it at, so going to
+    // another frame and back restores both; the sequence opens each at its
+    // first
     let loads = 0; // the latest pick wins: an earlier one that arrives later shows nothing
+    const left = new Map();
     async function load(stem, run = 0, quiet = false, playing = state.timer !== null) {
       stop();
+      if (state.data) left.set(state.shown, { run: state.run, step: state.step });
       const mine = ++loads;
       state.stem = stem;
       frameSelect.value = stem;
@@ -545,7 +559,10 @@
       }
       if (mine !== loads) return;
       state.data = d;
+      state.shown = stem;
       state.input = d.inputs[0].id;
+      const back = quiet ? undefined : left.get(stem);
+      if (back) run = back.run;
       // a run the address names, or the first: ?run=abc or 1.5 names none
       state.run = Number.isInteger(run) ? Math.min(Math.max(run, 0), d.runs.length - 1) : 0;
       inputSelect.replaceChildren(...d.inputs.map((x) => new Option(x.id, x.id)));
@@ -566,7 +583,7 @@
           return b;
         }),
       );
-      restart(quiet, playing);
+      restart(quiet, playing, back ? Math.min(back.step, last()) : 0);
     }
 
     // it plays once it is first in view, from the first trial
@@ -582,11 +599,11 @@
     );
     view.observe(root);
 
-    function restart(quiet, playing) {
+    function restart(quiet, playing, from = 0) {
       stop();
       if (!quiet) remember();
       [...runs.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === state.run)));
-      show(0, true);
+      show(from, true);
       if (playing ?? seen) start();
     }
 
@@ -887,10 +904,6 @@
                 story.on = false; // a doll picked by hand ends the sequence
                 load(stem);
               },
-              hold() {
-                story.on = false; // a walked doll picked: the view holds still
-                stop();
-              },
               redraw() {
                 if (state.data) show(state.step, false); // the lines told the other way
               },
@@ -911,7 +924,8 @@
         const wanted = asked.get("example");
         const known = [...stems, ...[...frameSelect.options].map((o) => o.value)];
         const first = stems[0] ?? frameSelect.options[0]?.value;
-        if (known.includes(wanted)) load(wanted, Number(asked.get("run") || 1) - 1, true, null);
+        // the doll stage's story opens at its first doll, whatever the address
+        if (!dollBox && known.includes(wanted)) load(wanted, Number(asked.get("run") || 1) - 1, true, null);
         else if (first) load(first, 0, true, null);
       });
   }

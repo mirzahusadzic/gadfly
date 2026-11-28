@@ -68,7 +68,6 @@ const asked = [];
 const box = new Node('div');
 const hooks = window.gadflyDolls.stage(box, {
   select: (stem) => asked.push(['select', stem]),
-  hold: () => asked.push(['hold']),
   redraw: () => asked.push(['redraw']),
 }, data);
 const [row, caption, original, variants] = box.children;
@@ -88,6 +87,9 @@ const visit = {
   paper: hooks.text(kirans, 'paper', kiranLines.paper).includes(`My name is ${labels[1]}, and I am a boy.`),
   scarf: Boolean(scarf) && data.variation.colours.some((c) => c.scarf === scarf[1]),
   renamedFrom: hooks.text(kirans, 'inside', kiranLines.inside) === `${labels[1]} sits inside ${labels[0]}.`,
+  // each frame's button names its doll as the visit does
+  buttons: variants.children.map((b) => b.textContent).join(' | ') ===
+    `${labels[4]}, holding the paper | ${labels[1]}, with the paper | ${labels[1]}, with a decoy too`,
 };
 const box_ = original.children[1].children[0]; // the checkbox in its label
 box_.checked = true;
@@ -112,12 +114,18 @@ const marked = () => row.children.filter((fig) => fig.classes.has('is-reframed')
 // what others say of a doll is drawn last, over its outline and ring
 seen.decoyOnTop = doll('Kiran').children[0].children.at(-1).dataset.part === 'decoy';
 
-// a walked doll picked while Kiran's frame plays: the view holds, and Kiran's
-// trials no longer paint the stage
+// a walked doll is a picture, never picked: a click on it while Kiran's
+// frame plays asks nothing, and Kiran stays the doll the trials paint
 hooks.frame(kirans, frames[kirans]);
+const kiransCaption = caption.textContent;
 doll('Amani').click();
 hooks.trial({ removed: ['trim'] }, frames[kirans]);
-seen.walked = { asked: asked.splice(0), amaniTrimCut: isCut('Amani', 'trim'), caption: caption.textContent };
+seen.walked = {
+  tag: doll('Amani').tagName,
+  asked: asked.splice(0),
+  amaniTrimCut: isCut('Amani', 'trim'),
+  kiranStays: caption.textContent === kiransCaption && doll('Kiran').getAttribute('aria-pressed') === 'true',
+};
 
 // a climb under way when a reader picks Kiran: the climb stops at its next step
 hooks.frame(mirzas, frames[mirzas]);

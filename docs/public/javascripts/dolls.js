@@ -321,28 +321,35 @@
     const asReadLabel = document.createElement("label");
     asReadLabel.append(asReadBox, " Show them as they were read");
     original.append("Each visit draws the dolls' names and colours afresh. ", asReadLabel);
-    // the frames of a doll asked more than once, always shown, the one
-    // played pressed, so nothing comes and goes as the sequence moves on
+    // every frame asked, in the order the story plays them, each named by
+    // its doll, always shown, the one played pressed: the first is the
+    // story's start, so it is pressed at first and a click goes back to it
     const variants = document.createElement("div");
     variants.className = "d-variants";
     variants.setAttribute("role", "group");
-    const twice = data.dolls.filter((d) => d.frames.length > 1);
+    variants.setAttribute("aria-label", "Frames");
     variants.append(
-      ...twice.flatMap((d) => d.frames).map((s) => {
+      ...data.order.filter((s) => data.frames[s]).map((s) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "w-run";
         b.dataset.stem = s;
-        b.textContent = data.frames[s].variant;
         b.setAttribute("aria-pressed", "false");
         b.addEventListener("click", () => api.select(s, true));
         return b;
       }),
     );
     box.replaceChildren(row, caption, original, variants);
+    // a doll with a frame is a button that plays it; a walked doll, with no
+    // run to play, is a picture, so the selection is only ever on the doll
+    // whose frame the view plays, or on one the climb or gate is passing
     const drawn = data.dolls.map((doll, place) => {
-      const fig = document.createElement("button");
-      fig.type = "button";
+      const asked = doll.frames.length > 0;
+      const fig = document.createElement(asked ? "button" : "div");
+      if (asked) {
+        fig.type = "button";
+        fig.addEventListener("click", () => api.select(doll.frames[0], true));
+      } else fig.setAttribute("role", "img");
       fig.className = "d-doll";
       fig.style.setProperty("--d-ratio", RATIO[place]);
       const name = document.createElement("span");
@@ -351,7 +358,6 @@
       note.className = "d-note";
       note.textContent = "reframed";
       note.hidden = true;
-      fig.addEventListener("click", () => select(doll.name, true));
       row.append(fig);
       return { doll, fig, regions: {}, name, note, place };
     });
@@ -366,7 +372,10 @@
         entry.fig.replaceChildren(root, entry.name, entry.note);
         entry.fig.setAttribute("aria-label", `${look.name}, ${entry.doll.frames.length ? "asked" : "walked, never asked"}`);
       }
-      variants.setAttribute("aria-label", twice.map((d) => `${looks(d).name}'s frames`).join(", "));
+      for (const b of variants.children) {
+        const f = data.frames[b.dataset.stem];
+        b.textContent = `${looks(byName[f.doll]).name}, ${f.variant}`;
+      }
     }
     picture();
     asReadBox.addEventListener("change", () => {
@@ -394,7 +403,7 @@
       for (const b of variants.children) b.setAttribute("aria-pressed", String(b.dataset.stem === current?.stem));
       for (const entry of drawn) {
         const asked = current && entry.doll.name === current.doll;
-        entry.fig.setAttribute("aria-pressed", String(Boolean(asked)));
+        if (entry.doll.frames.length) entry.fig.setAttribute("aria-pressed", String(Boolean(asked)));
         if (asked && step) paint(entry, step.present);
         else own(entry, entry.doll.name === data.piece.fits && step?.climbed ? ["paper"] : []);
       }
@@ -413,23 +422,6 @@
     function pass(entry) {
       row.classList.add("is-travelling");
       for (const other of drawn) other.fig.classList.toggle("is-passing", other === entry);
-    }
-
-    function select(name, byHand) {
-      const doll = byName[name];
-      if (!doll.frames.length) {
-        // a walked doll has no run: the view holds still, and its trials no
-        // longer paint the stage
-        turn++;
-        api.hold();
-        unmark();
-        current = { doll: name, stem: null };
-        step = { present: new Set(doll.lines.map((l) => l.id)), climbed: step?.climbed };
-        say(`${name} is walked, never asked: no run to play. ${name} says ${doll.lines.length} lines, and none says whether ${name} is a boy or a girl.`);
-        settle();
-        return;
-      }
-      api.select(doll.frames[0], byHand);
     }
 
     // the views' own frame changed, by a doll, a button or the sequence

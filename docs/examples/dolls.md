@@ -325,7 +325,8 @@ against no category, and Amani's own reading stands.
 
 ### Watch a run
 
-The five dolls stand beside the question, and picking one shows its runs.
+The five dolls stand beside the question, a button over them for each of the
+three frames; a button, or the doll it names, shows that frame's runs.
 Played, the last doll's runs come first, then the paper's words climb to the
 second doll, whose two frames play in turn, and the gate sends its decision on
 to the first, which it marks reframed; each trial lifts the paint of the lines
