@@ -10,7 +10,7 @@ and until then uv answers that it does not exist. Wait a few minutes, then
 
 ---
 
-### To 0.17.2, not yet released
+### To 0.17.2
 
 No verdict or frame changes. With calls at once, each prompt's first call now goes alone, and the calls that share its prompt wait for it, so a provider's prompt cache can serve them. Only when calls leave changes, and a run with fewer prompts than `parallel` can take one call's time longer.
 
