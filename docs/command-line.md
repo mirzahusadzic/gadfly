@@ -395,7 +395,7 @@ uv run gadfly plan kiran.json --most 5 --runs kiran-runs
 | Flag | Value | Effect |
 | --- | --- | --- |
 | `--battery` | `module:Class`, required | The battery, imported from the current directory. |
-| `--runs` | a folder, required | The frame's runs, read in their order; each new run is added as the next file, record by record, never over one. |
+| `--runs` | a folder you make, required | The frame's runs, read in their order; each new run is added as the next file, record by record, never over one. `firm` refuses a folder that does not exist, so two frames never share one. |
 | `--calls` | a whole number or `auto`, required | The most calls to make, over every run; no run starts that it cannot cover whole. `auto` reserves the most `--most` runs can take beyond the kept ones, `calls_until_firm` in Python. |
 | `--output-tokens` | a whole number, 64 by default | Each call's cap, a battery's own drafting included. |
 | `--token-budget` | a whole number, none by default | The most output tokens in all. |
