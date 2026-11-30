@@ -220,10 +220,13 @@ def run(
     Such a run is cut short (`short` counts the calls it left): it says the
     frame does not read that category, and not which other it reads.
     `parallel` makes up to that many calls at once, for a battery that says
-    it takes them (a `concurrent` attribute that is true); records are
-    handed on as each call ends, and a call already started is always kept:
-    a first Ctrl-C starts no more calls, keeps those already out, then goes
-    on as KeyboardInterrupt, and a second stops at once. `withhold` refuses,
+    it takes them (a `concurrent` attribute that is true). Each prompt's
+    first call goes alone, and the calls that share its prompt wait until it
+    has ended, so a provider's prompt cache can serve them rather than each
+    call writing it. Records are handed on as each call
+    ends, and a call already started is always kept: a first Ctrl-C starts
+    no more calls, keeps those already out, then goes on as
+    KeyboardInterrupt, and a second stops at once. `withhold` refuses,
     before any call, a frame whose prompts hold text the set withholds
     (`midwife.withhold`), its `training` part only when the battery says its
     calls may train."""
@@ -484,10 +487,25 @@ def _run(
     started: dict[int, tuple[dict[str, str], Trial, int, str]] = {}  # each call made, until kept
     ended_at: dict[int, Observation] = {}  # each call's observation, set by its worker
     running: dict[Future[None], int] = {}
+    # The first call of each prompt goes alone: a provider that caches a prompt
+    # serves the calls that wait for it from that cache, where calls that leave
+    # together each write it. A prompt is warm once one of its calls has ended.
+    prompt_of: dict[tuple[str, str], str] = {}  # each input's trial's prompt, by its hash
+    first_out: Counter[str] = Counter()  # calls made of each prompt: out, until it is warm
+    warm: set[str] = set()
+
+    def prompt_hash(x: dict[str, str], trial: Trial) -> str:
+        key = (x["id"], trial.id)
+        if key not in prompt_of:
+            prompt_of[key] = digest(prompt(frame, trial, x))
+        return prompt_of[key]
 
     def waiting(x: dict[str, str], trial: Trial) -> bool:
         # asked to settle, a trial has out no more calls than could fix it, so calls at
         # once spare what one at a time spares; which call goes when never touches a level
+        cold = prompt_hash(x, trial)
+        if cold not in warm and first_out[cold]:
+            return True
         key = (x["id"], trial.id)
         if ruling and trial.id not in ruling:
             # asked to stop short, it waits for every ruling call to answer: one may end the run
@@ -508,6 +526,7 @@ def _run(
     def keep_call(seq: int) -> str | None:
         x, trial, index, text = started.pop(seq)
         out[x["id"], trial.id] -= 1
+        warm.add(prompt_hash(x, trial))  # an opening too: no call waits for ever
         observed = ended_at.pop(seq)
         if isinstance(observed, StopRun):
             return _halted(observed)
@@ -553,6 +572,7 @@ def _run(
                 seq, text = next(order), prompt(frame, trial, x)
                 started[seq] = (x, trial, index, text)
                 out[x["id"], trial.id] += 1
+                first_out[prompt_hash(x, trial)] += 1
                 running[pool.submit(ask, seq, text)] = seq
             if not running:
                 break

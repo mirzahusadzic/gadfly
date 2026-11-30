@@ -451,7 +451,8 @@ times the input of a one-turn call, as it carries the step, and what either
 costs in money depends on the two models' prices.
 
 A third run each way made 24 calls at once (`--parallel 24`), one under
-the provider's limit on requests in flight. One call after another, a run's
+the provider's limit on requests in flight, each prompt's calls leaving
+together as they did before 0.17.2. One call after another, a run's
 time is the sum of its calls' times; at 24 at once the calls overlap, and a
 run lasts until its last call ends, which for the branch comes after its
 step is made:

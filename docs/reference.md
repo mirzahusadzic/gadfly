@@ -191,10 +191,13 @@ have answered, so calls at once spare what one at a time spares.
 Such a run is cut short (`short` counts the calls it left): it says the
 frame does not read that category, and not which other it reads.
 `parallel` makes up to that many calls at once, for a battery that says
-it takes them (a `concurrent` attribute that is true); records are
-handed on as each call ends, and a call already started is always kept:
-a first Ctrl-C starts no more calls, keeps those already out, then goes
-on as KeyboardInterrupt, and a second stops at once. `withhold` refuses,
+it takes them (a `concurrent` attribute that is true). Each prompt's
+first call goes alone, and the calls that share its prompt wait until it
+has ended, so a provider's prompt cache can serve them rather than each
+call writing it. Records are handed on as each call
+ends, and a call already started is always kept: a first Ctrl-C starts
+no more calls, keeps those already out, then goes on as
+KeyboardInterrupt, and a second stops at once. `withhold` refuses,
 before any call, a frame whose prompts hold text the set withholds
 (`midwife.withhold`), its `training` part only when the battery says its
 calls may train.
