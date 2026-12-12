@@ -12,9 +12,12 @@ and until then uv answers that it does not exist. Wait a few minutes, then
 
 ### To 0.18.0, not yet released
 
-No verdict or category changes, and every frame keeps its hash and its reading. A frame may now say under `expected` which labels each input's baseline may read; `report`, `firm` and `portfolio` then say whether it did, and each finding and overall verdict carries `expected` in `--json` ([an expected answer](reading-a-verdict.md#an-expected-answer)). A frame or a report without the key reads exactly as before.
+No verdict or category changes, and every frame keeps its hash and its reading. A frame may now say under `expected` which labels each input's baseline may read; `report`, `firm` and `portfolio` then say whether it did, counting `read as expected: 1 of 1 inputs with an expected answer`, and each finding and overall verdict carries `expected` in `--json`, as does `firm --json` at its top ([an expected answer](reading-a-verdict.md#an-expected-answer)). A frame or a report without the key reads exactly as before.
 
-`gadfly ask` and `midwife.ask.ask` are new: one question to the frame's own model for each input whose baseline missed its expected labels, each answer kept in a file of its own that no verdict reads ([ask about a miss](command-line.md#ask-about-a-miss)). Nothing else calls a model, so a caller who does not ask spends nothing new.
+- **In Python.** `Finding`, `Overall` and portfolio's `Entry` gain an `expected` field, `None` where the frame names none; `as_dict()` and `--json` leave it out then, while `dataclasses.asdict` shows it as `None`.
+- **A new frame.** Adding `expected` changes a frame's hash, so it needs runs of its own, and `gate` reads a change to it between two frames as a reframing. Its sham draws and the resampling of `stats` and `firm` are those of the frame without it, seeded by the new `Frame.seed`, so a prediction changes no trial.
+
+`gadfly ask` and `midwife.ask.ask` are new: one question to the frame's own model for each input whose baseline missed its expected labels, one JSON line a question, in a file of answers that no verdict reads ([ask about a miss](command-line.md#ask-about-a-miss)). The command asks frames whose battery is `unified`; in Python any crossing maker may be given. Nothing else calls a model, so a caller who does not ask spends nothing new.
 
 `UnifiedMaker.answer` is new: one call through the router, answered to the caller's own JSON schema, with the line checked first as for `make`. `make` is that call to a written text's schema and answers as before. The PyPI example's pointing script, `examples/pypi-incident/tools/point.py`, uses it.
 

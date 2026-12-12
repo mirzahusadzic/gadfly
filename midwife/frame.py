@@ -106,6 +106,18 @@ class Frame:
         return _read_once(self)["name"]
 
     @property
+    def seed(self) -> int:
+        """Where the frame's random draws start, a sham's tie-break and the
+        resampling of `stability`: the frame's hash taken without `expected`,
+        so naming an expected answer changes no draw. A frame without the key
+        draws from its own hash."""
+        decoded = _read_once(self)
+        if "expected" not in decoded:
+            return int(self.hash[:16], 16)
+        bare = {key: value for key, value in decoded.items() if key != "expected"}
+        return int(digest(bare)[:16], 16)
+
+    @property
     def inputs(self) -> tuple[dict[str, str], ...]:
         return tuple(self.raw["inputs"])
 
@@ -320,6 +332,7 @@ def parse(raw: dict[str, Any]) -> Frame:
                 "expected names one input or more, each with the labels its baseline may read"
             )
         ids = {x["id"] for x in inputs}
+        known = {label for label in labels if isinstance(label, str)}  # once, not per input
         for x, may in expected.items():
             if x not in ids:
                 raise FrameError(f"expected names input {x!r}, which the frame does not have")
@@ -329,7 +342,7 @@ def parse(raw: dict[str, Any]) -> Frame:
                     "give each input a list of one label or more, as allowed gives a trial",
                 )
             for label in may:
-                if label not in labels:
+                if not isinstance(label, str) or label not in known:
                     raise FrameError(
                         f"expected gives input {x!r} the label {label!r}, "
                         "which is not one of the frame's labels"

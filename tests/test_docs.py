@@ -871,7 +871,7 @@ def test_every_message_the_command_line_says_has_its_row():
                 kind, _, message = (a or b).partition(": ")
                 rows.append((kind, message))
     untabled = []
-    said = ("midwife/cli.py", "midwife/recoil.py")
+    said = ("midwife/cli.py", "midwife/recoil.py", "midwife/ask.py")
     batteries = ("midwife/batteries/crossing.py", "midwife/batteries/branch.py")
     for path in said + batteries:
         source = (ROOT / path).read_text(encoding="utf-8")

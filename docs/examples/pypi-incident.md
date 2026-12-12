@@ -153,7 +153,7 @@ $ uv run gadfly report \
 frame: pypi-logs (4daf3065aa717a8ef2b6b2723d9652518015ec16abc97e646c39c33f2a6e633b)
 records: 18 of 18 planned calls
 overall: unresolved
-  read as expected: 0 of 1 inputs
+  read as expected: 0 of 1 inputs with an expected answer
   in claim, repeat gave unclear, baseline does-not-support, so this grain cannot tell
   obligation: no hidden fallback (no bypass trial was declared)
   obligation: presentation invariance (no presentation trial was declared)

@@ -3,7 +3,7 @@ keeps everything else as it was.
 
 Every trial body is derived from the frame alone, so the plan is fixed, and
 recorded, before a single observation is made; the sham's draw is seeded by
-the frame's hash, never by the clock.
+the frame's hash taken without `expected` (`Frame.seed`), never by the clock.
 """
 
 from __future__ import annotations
@@ -117,7 +117,7 @@ def sham_draws(frame: Frame, count: int) -> list[tuple[str, ...]]:
     lengths = {kind: [entry[0] for entry in pool] for kind, pool in pools.items()}
     anchors = [span for span in frame.spans if span.id in anchored]
     named = iv["sham"].get("kind", {}) if isinstance(iv.get("sham"), dict) else {}
-    rng = random.Random(int(frame.hash[:16], 16))
+    rng = random.Random(frame.seed)
     draws: list[tuple[str, ...]] = []
     for _ in range(count):
         chosen: list[str] = []

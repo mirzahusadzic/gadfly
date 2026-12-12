@@ -84,10 +84,12 @@ class Finding:
 
     def as_dict(self) -> dict[str, Any]:
         """The finding as a plain dict, with `expected` only where the frame
-        names one."""
+        names one, its labels a list of their own."""
         kept = self.__dict__.copy()
         if kept["expected"] is None:
             del kept["expected"]
+        else:
+            kept["expected"] = {**kept["expected"], "labels": list(kept["expected"]["labels"])}
         return kept
 
 
@@ -105,10 +107,12 @@ class Overall:
 
     def as_dict(self) -> dict[str, Any]:
         """The verdict as a plain dict, with `expected` only where the frame
-        names one."""
+        names one, as a dict of its own."""
         kept = self.__dict__.copy()
         if kept["expected"] is None:
             del kept["expected"]
+        else:
+            kept["expected"] = dict(kept["expected"])
         return kept
 
 
@@ -198,7 +202,8 @@ def judge(frame: Frame, records: list[dict[str, Any]]) -> list[Finding]:
         )
         may = _read_once(frame).get("expected", {}).get(x["id"])
         if may is not None:  # a prediction read beside the category, never changing it
-            finding.expected = {"labels": may, "met": levels.get("baseline") in may}
+            # a list of its own: the frame read once is shared, and never changes
+            finding.expected = {"labels": list(may), "met": levels.get("baseline") in may}
         findings.append(finding)
     return findings
 
@@ -429,6 +434,7 @@ def check_records(
     inputs = {x["id"] for x in frame.inputs}
     battery = frame.battery["kind"]
     seen: set[tuple[str, str, int]] = set()
+    labels = set(frame.labels)  # once, not per record
     for record in records:
         _check_shape(record)
         if record["frame"] != frame.hash:
@@ -441,7 +447,9 @@ def check_records(
         observation, opening = record["observation"], record["opening"]
         if (observation is None) == (opening is None):
             raise RecordsError("a record holds both a label and an opening, or neither")
-        if observation is not None and observation not in frame.labels:
+        if observation is not None and (
+            not isinstance(observation, str) or observation not in labels
+        ):
             raise RecordsError(f"{observation!r} is not one of this frame's labels")
         if record["input"] not in inputs or record["trial"] not in bodies:
             raise RecordsError(

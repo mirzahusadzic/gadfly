@@ -252,6 +252,7 @@ Frame has these properties:
 
 - **`raw`:** `dict[str, Any]`
 - **`name`:** `str`
+- **`seed`:** `int`. Where the frame's random draws start, a sham's tie-break and the resampling of `stability`: the frame's hash taken without `expected`, so naming an expected answer changes no draw. A frame without the key draws from its own hash.
 - **`inputs`:** `tuple[dict[str, str], ...]`
 - **`instruction`:** `str`
 - **`interventions`:** `dict[str, Any]`
@@ -609,7 +610,7 @@ class Finding
 ##### Finding.as_dict
 
 The finding as a plain dict, with `expected` only where the frame
-names one.
+names one, its labels a list of their own.
 
 ```python
 as_dict()
@@ -629,7 +630,7 @@ class Overall
 ##### Overall.as_dict
 
 The verdict as a plain dict, with `expected` only where the frame
-names one.
+names one, as a dict of its own.
 
 ```python
 as_dict()
@@ -777,7 +778,8 @@ as_dict()
 #### AskResult
 
 What `ask` did: the answers, in input order; the inputs that read as
-expected and were not asked; and why it stopped, if it stopped short.
+expected (`met`) and those whose baseline read no label at all
+(`unread`), neither asked; and why it stopped, if it stopped short.
 
 ```python
 @dataclass
@@ -802,19 +804,33 @@ ask(
     maker=None,
     withhold=None,
     on_answer=lambda answer: None,
+    on_start=lambda: None,
 )
 ```
 
 `maker` makes the call, a crossing maker (`make(line, text, cap)`); by
-default the unified router's, for a frame whose battery is unified, under
-the battery's own line. A frame with no `expected` is refused, and so are
-records another frame made; every input read as expected asks nothing.
-Before any call: a budget that cannot cover every question is refused,
-and with `withhold` a frame whose text the set withholds (its training
-part only when the maker says its calls may train). A maker that fails
-gives an opening, never a guessed answer; one that reports more output
-than the cap stops the asking after its call. Openings and a stop are
-raised as warnings, as `run` raises them.
+default the unified router's, for a frame whose battery is unified. Its
+line is the frame's battery line without `output`, with the question's
+instruction, a copy for each call, so a maker refuses what it does not
+read (a `Function` maker gets its kind alone). A frame with no
+`expected` is refused, and so are records another frame made, or a
+baseline record whose prompt is not the baseline's; an input read as
+expected asks nothing, and nor does one whose baseline read no label. A
+baseline that read one label is asked about it; one whose calls read two
+or more, and did not agree, is asked the second question.
+
+Before any call, and before the maker sees the line: a budget that cannot
+cover every question, or a token budget that cannot cover one answer, is
+refused; with `withhold`, a frame whose text, or any question or
+instruction ask would send, the set withholds (its training part only
+when the maker says its calls may train); then the maker's own check of
+the line and the cap. `on_start` is called once all of that has passed,
+just before the first call. A maker that fails, or returns anything but a
+`Made` with text, gives an opening, never a guessed answer; each usage
+count is kept only if it is a whole number, not negative and not huge,
+and a call with no sound output count is charged the cap. One that
+reports more output than the cap, or raises `StopRun`, stops the asking.
+Openings and a stop are raised as warnings, as `run` raises them.
 <!-- end api -->
 
 <!-- api midwife.stats -->
@@ -832,8 +848,8 @@ Nothing here changes a verdict. The fixed rules in `midwife.verdict` read
 every category from the records; this module only says how much the calls
 behind a category support it, so a run of five calls is not read as if it
 were five hundred. Every number is computed from kept records, and the draws
-are seeded by the frame's hash, so the same records always give the same
-report.
+are seeded by the frame's hash taken without `expected` (`Frame.seed`), so the
+same records always give the same report.
 
 #### wilson
 
@@ -969,7 +985,7 @@ For each run, how often each input's verdict comes out each way when
 every trial's calls are drawn again, with replacement, as many as it had:
 the fixed rules read every draw, so no model judges anything. A verdict
 that comes out the same in 95% of draws is firm; one at 55% rests on a
-call or two. The draws are seeded by the frame's hash and the run's
+call or two. The draws are seeded by `Frame.seed` and the run's
 place, and made in the plan's order, so the same records always give
 the same shares, in whatever order they were kept. An input whose
 trials were each asked once in a run has nothing to draw again, and gets
@@ -1512,7 +1528,7 @@ keeps everything else as it was.
 
 Every trial body is derived from the frame alone, so the plan is fixed, and
 recorded, before a single observation is made; the sham's draw is seeded by
-the frame's hash, never by the clock.
+the frame's hash taken without `expected` (`Frame.seed`), never by the clock.
 
 #### Trial
 
@@ -2740,8 +2756,8 @@ observe(frame, prompt, max_output_tokens)
 
 ### midwife.cli
 
-The command line: check-frame, plan, run, report, stats and portfolio,
-and recoil's walk, successor, firm and gate.
+The command line: check-frame, plan, run, report, ask, stats and
+portfolio, and recoil's walk, successor, firm and gate.
 
 ```bash
 uv run gadfly plan examples/upgrade.json
@@ -2749,6 +2765,7 @@ uv run gadfly run examples/upgrade.json \
     --battery midwife.batteries.egemma:EGemma \
     --calls 40 --out records.jsonl
 uv run gadfly report examples/upgrade.json records.jsonl
+uv run gadfly ask my-frame.json records.jsonl --calls auto --out answers.jsonl
 uv run gadfly check-frame my-frame.json
 uv run gadfly portfolio a.json b.json
 ```
@@ -2765,7 +2782,8 @@ directory.
 #### load_frame
 
 The frame in a JSON file, or on standard input for `-`, checked and
-hashed.
+hashed. An input named twice under `expected` is refused, where a JSON
+reader would keep the last and lose the other.
 
 ```python
 load_frame(path)

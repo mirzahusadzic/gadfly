@@ -94,6 +94,7 @@ def entry_from(document: dict[str, Any]) -> Entry:
                 for x in (evidence, obligations))
         and isinstance(expected, dict)
         and all(isinstance(k, str) and isinstance(v, bool) for k, v in expected.items())
+        and set(expected) <= set(inputs)  # an expected answer is an input's
     ):  # fmt: skip
         raise RecordsError(refusal)
     return Entry(

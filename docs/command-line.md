@@ -26,6 +26,7 @@ in a command.
 | `plan FRAME` | no | each trial, its kind and its body's hash, and the call count; with `--agreement`, how often the quorum reaches a level; with `--most` or `--runs`, the most calls asking until firm can make | 0; a refusal's |
 | `run FRAME` | yes, up to `--calls` | the calls written and how to read the verdict, then an `OpeningWarning` for calls that came back as openings and a `StoppedWarning` for an early stop | 0; 1 when every call came back as an opening, stopped early or not; 3 when stopped early, its records partial; 130 when stopped by Ctrl-C; 141 when its reader stops reading; a refusal's |
 | `report FRAME RECORDS` | no | the overall category, then each input's levels, evidence and open obligations, and where the frame names `expected`, whether each baseline read its label | 0; a refusal's |
+| `ask FRAME RECORDS` | yes, one call for each input that missed its expected answer | each input asked, the label it read, its expected labels and the answer, then an `OpeningWarning` or a `StoppedWarning` as `run` says them | 0; 1 when every question came back as an opening; 3 when stopped early; a refusal's |
 | `stats FRAME RECORDS...` | no | each trial's answers over the kept runs, how firm they are and how far they moved or held, the quorum's power, and how often each run's verdict comes out the same when its calls are drawn again | 0; a refusal's |
 | `walk FRAMES... --from FRAME` | no | the piece, each hole it fits in the order it would be asked, each whose fit defers, each frame that passed it on, each text it could not follow, and whether the walk is complete; with `--made`, the records that made each artefact it climbed through; with `--sideways`, which frames it reached aside; with `--vectors`, each fit's cosine or why it has none; with `--calls`, each fit's calls until firm and whether they are covered | 0; a refusal's |
 | `successor FRAME --hole ID --from FRAME` | no | the drafted frame, checked, on standard output or in a new file, and whether it asks another question | 0; a refusal's |
@@ -245,7 +246,9 @@ uv run gadfly ask frame.json records.jsonl \
 
 The question offers no choice between answers. It asks which words in the lines
 decide the label the baseline read, and what the lines would need where they do
-not settle it; an answer is a hint for the next frame, never evidence. It asks
+not settle it; an answer is a hint for the next frame, never evidence. A
+baseline whose calls read two labels or more is asked a second question, and one
+that read no label is not asked. It asks
 through the unified router, so it serves a frame whose battery is `unified`;
 for another kind, give `midwife.ask.ask` a maker in Python.
 
@@ -256,7 +259,7 @@ for another kind, give `midwife.ask.ask` a maker in Python.
 | `--output-tokens` | a whole number, 512 by default | Each answer's cap, a thinking model's thought included. |
 | `--token-budget` | a whole number, none by default | The most output tokens in all. |
 | `--withhold` | a file, or `-` | Refuses, before any call, a frame whose text the set withholds. |
-| `--json` | flag | Prints the misses planned and asked, the inputs read as expected, the tokens reported as `usage`, the openings, why it stopped, its exit status, its warnings and every answer, as one JSON object. |
+| `--json` | flag | Prints the misses planned and asked, the inputs read as expected as `met` and those whose baseline read no label as `unread`, neither asked, the tokens reported as `usage`, the openings, why it stopped, its exit status, its warnings and every answer, as one JSON object. |
 
 ---
 

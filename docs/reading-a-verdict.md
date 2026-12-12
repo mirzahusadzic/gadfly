@@ -163,14 +163,16 @@ its SHA-256 and keeps as far as it fits.
 A frame may say, under `expected`, which labels each input's baseline may
 read, such as a control whose answer is known before the first call. The
 frame's hash names it, so it cannot be set after the answers are seen, and it
-never changes a category: it is read beside one.
+never changes a category: it is read beside one. Nor does it change a draw:
+a sham's tie-break and the resampling of `stats` and `firm` start from the
+hash taken without it, so a frame plans the same trials with it or without.
 
 ```json
 "expected": {"no-receipt": ["decline"]}
 ```
 
 - **What `report` says:** under the overall category, `read as expected: 1
-  of 1 inputs`; under each input named, `expected: decline, and the baseline
+  of 1 inputs with an expected answer`; under each input named, `expected: decline, and the baseline
   read it`, or `expected: grant, but the baseline read decline`, or `but the
   baseline settled on no label`.
 - **What a caller reads:** each finding's `expected`, `{"labels": ["decline"],

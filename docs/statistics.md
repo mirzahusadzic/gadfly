@@ -87,8 +87,8 @@ input pr
   at most 20% differ; with five, at most 43%.
 - **Drawn again:** each run's verdict, read by the same fixed rules after
   every trial's calls are drawn again, with replacement, as many as it had.
-  The draws are seeded by the frame's hash, so the same records always give
-  the same shares, and `--resamples` sets how many there are. A run whose
+  The draws are seeded by the frame's hash taken without `expected`, so the
+  same records always give the same shares, and `--resamples` sets how many there are. A run whose
   trials were each asked once has nothing to draw again, and says so.
 
 ---

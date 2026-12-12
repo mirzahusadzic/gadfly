@@ -7,8 +7,8 @@ Nothing here changes a verdict. The fixed rules in `midwife.verdict` read
 every category from the records; this module only says how much the calls
 behind a category support it, so a run of five calls is not read as if it
 were five hundred. Every number is computed from kept records, and the draws
-are seeded by the frame's hash, so the same records always give the same
-report.
+are seeded by the frame's hash taken without `expected` (`Frame.seed`), so the
+same records always give the same report.
 """
 
 from __future__ import annotations
@@ -266,7 +266,7 @@ def stability(
     every trial's calls are drawn again, with replacement, as many as it had:
     the fixed rules read every draw, so no model judges anything. A verdict
     that comes out the same in 95% of draws is firm; one at 55% rests on a
-    call or two. The draws are seeded by the frame's hash and the run's
+    call or two. The draws are seeded by `Frame.seed` and the run's
     place, and made in the plan's order, so the same records always give
     the same shares, in whatever order they were kept. An input whose
     trials were each asked once in a run has nothing to draw again, and gets
@@ -280,7 +280,7 @@ def stability(
     inputs = {x["id"]: n for n, x in enumerate(frame.inputs)}
     trials = {trial: n for n, trial in enumerate(trial_ids(frame))}
     for place, records in enumerate(_runs(frame, runs), start):
-        rng = random.Random(int(frame.hash[:16], 16) + place)
+        rng = random.Random(frame.seed + place)
         groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
         # in the order a run one call at a time asks them, however they were
         # kept: calls made at once are kept as they end

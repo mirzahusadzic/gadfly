@@ -50,6 +50,7 @@ Each round's predictions were hashed before its first call, and every frame and 
 
 - **Shams in small frames.** A sham cuts free lines of the anchors' kind and length. In a pointed frame of a few lines there may be none, or the sham cuts half the frame, lines the answer rests on among them. The verdict then reads unresolved for a reason the reading did not cause, so the example counts baseline and repeat apart from shams.
 - **A claim on the reader's edge.** The corrected claim reads 18 of 18 with every line, where the whole timeline is there. In a small frame, the same prompt, byte for byte, read `does-not-support` in 5 of 6 readings one hour and `unclear` in 13 of 18 the next. Only repeated readings show such a claim; `gadfly stats` and `gadfly firm` measure it.
+- **A prediction that changed a draw.** A review before release found that adding `expected` changed a frame's hash, and with it the lines a sham cut when lengths tie. Gadfly now draws from the hash taken without `expected`. In 47 of this example's records files a sham then cut other lines, and their 186 sham calls were made again with `gadfly run --kept`; no verdict moved, and no baseline was touched.
 
 ---
 
