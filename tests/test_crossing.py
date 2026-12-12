@@ -384,6 +384,43 @@ def test_a_maker_answer_with_no_text_or_a_refusal_is_an_opening(through_router):
     )
 
 
+def test_the_unified_maker_answers_to_the_callers_own_schema(through_router):
+    from midwife.batteries.crossing import UnifiedMaker
+
+    def streamed(delta, used):
+        events = [
+            {"type": "response.output_text.delta", "delta": delta},
+            {"type": "response.completed", "response": {"usage": {"output_tokens": used}}},
+        ]
+        return 200, {}, b"".join(b"data: " + json.dumps(e).encode() + b"\n\n" for e in events)
+
+    schema = {
+        "type": "object",
+        "properties": {"lines": {"type": "array", "items": {"type": "string", "enum": ["a", "b"]}}},
+        "required": ["lines"],
+        "additionalProperties": False,
+    }
+    router = through_router(lambda body: streamed(json.dumps({"lines": ["b"]}), 9))
+    maker = UnifiedMaker(router.url)
+    maker.check(MAKER)
+    made = maker.answer(MAKER, "[a] one\n[b] two", schema, 100)
+    assert json.loads(made.text) == {"lines": ["b"]} and made.raw == made.text
+    assert made.opening is None and made.usage == {"output_tokens": 9}
+    headers, body = router.requests[0]
+    assert body["text"]["format"]["schema"] == schema and "tools" not in body
+    assert body["instructions"] == MAKER["instruction"] and body["max_output_tokens"] == 100
+    assert body["input"][0]["content"][0]["text"] == "[a] one\n[b] two"
+    assert headers["x-codex-router-data-policy"] == "deny"
+    blank = through_router(lambda body: streamed(" ", 3))
+    made = UnifiedMaker(blank.url).answer(MAKER, "[a] one", schema, 100)
+    assert made.text is None and made.opening == "the answer held no text"
+    assert made.usage == {"output_tokens": 3}
+    refusal = json.dumps({"error": {"code": "data_policy"}}).encode()
+    refusing = through_router(lambda body: (409, {}, refusal))
+    made = UnifiedMaker(refusing.url).answer(MAKER, "[a] one", schema, 100)
+    assert made.text is None and "the router refused model" in made.opening
+
+
 def test_a_side_that_returns_the_wrong_thing_is_an_opening_never_a_label():
     from midwife.batteries.crossing import Crossing, Function, Made
 

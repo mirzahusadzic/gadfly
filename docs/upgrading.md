@@ -16,6 +16,8 @@ No verdict or category changes, and every frame keeps its hash and its reading. 
 
 `gadfly ask` and `midwife.ask.ask` are new: one question to the frame's own model for each input whose baseline missed its expected labels, each answer kept in a file of its own that no verdict reads ([ask about a miss](command-line.md#ask-about-a-miss)). Nothing else calls a model, so a caller who does not ask spends nothing new.
 
+`UnifiedMaker.answer` is new: one call through the router, answered to the caller's own JSON schema, with the line checked first as for `make`. `make` is that call to a written text's schema and answers as before.
+
 ---
 
 ### To 0.17.2

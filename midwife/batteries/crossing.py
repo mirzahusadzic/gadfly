@@ -173,21 +173,33 @@ class UnifiedMaker:
             raise BatteryError("battery.maker.instruction says what the maker writes")
         self.router._check_line(line)
 
+    def answer(self, line: dict, text: str, schema: dict, max_output_tokens: int) -> Made:
+        """One call through the router under the line's instruction, answered
+        to the caller's own JSON schema: the answer's JSON as its text, or an
+        opening that says why there is none. `make` is this call to the
+        schema of a written text. Check the line first, as a run does."""
+        body = request_body(line, line["instruction"], text, schema, max_output_tokens)
+        answer, usage, opening, served = self.router._call(line, body)
+        if not opening and not answer.strip():
+            opening = "the answer held no text"
+        if opening:
+            return Made(None, opening=opening, raw=answer, usage=usage, served=served)
+        return Made(answer, raw=answer, usage=usage, served=served)
+
     def make(self, line: dict, text: str, max_output_tokens: int) -> Made:
         """One call through the router: the artefact the model wrote, or an
         opening that says why there is none."""
-        body = request_body(line, line["instruction"], text, WRITTEN, max_output_tokens)
-        answer, usage, opening, served = self.router._call(line, body)
-        if opening:
-            return Made(None, opening=opening, raw=answer, usage=usage, served=served)
+        made = self.answer(line, text, WRITTEN, max_output_tokens)
+        if made.opening:
+            return made
         try:
-            written = json.loads(answer).get("text")
+            written = json.loads(made.text).get("text")
         except (ValueError, AttributeError):
             written = None
         if not isinstance(written, str) or not written.strip():
             opening = "the answer held no text"
-            return Made(None, opening=opening, raw=answer, usage=usage, served=served)
-        return Made(written, raw=answer, usage=usage, served=served)
+            return Made(None, opening=opening, raw=made.raw, usage=made.usage, served=made.served)
+        return Made(written, raw=made.raw, usage=made.usage, served=made.served)
 
 
 def _report(usage: object, allowance: int) -> tuple[dict[str, int], int, bool]:

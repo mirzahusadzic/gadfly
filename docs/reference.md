@@ -2545,6 +2545,17 @@ refuses one, and a line with no instruction to write by.
 check(line)
 ```
 
+##### UnifiedMaker.answer
+
+One call through the router under the line's instruction, answered
+to the caller's own JSON schema: the answer's JSON as its text, or an
+opening that says why there is none. `make` is this call to the
+schema of a written text. Check the line first, as a run does.
+
+```python
+answer(line, text, schema, max_output_tokens)
+```
+
 ##### UnifiedMaker.make
 
 One call through the router: the artefact the model wrote, or an
