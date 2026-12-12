@@ -230,6 +230,36 @@ they reported, the calls that reported no reasoning and a branch's steps, as
 
 ---
 
+### Ask about a miss
+
+`ask` puts one question to the frame's own model for each input whose baseline
+missed the labels the frame names under `expected`, and keeps each answer as a
+JSON line. It reads the records `run` kept, asks under the frame's own model,
+reasoning and data policy with its reading instruction quoted as the rules, and
+no verdict, report or count ever reads what comes back:
+
+```bash
+uv run gadfly ask frame.json records.jsonl \
+  --calls auto --out answers.jsonl
+```
+
+The question offers no choice between answers. It asks which words in the lines
+decide the label the baseline read, and what the lines would need where they do
+not settle it; an answer is a hint for the next frame, never evidence. It asks
+through the unified router, so it serves a frame whose battery is `unified`;
+for another kind, give `midwife.ask.ask` a maker in Python.
+
+| Flag | Value | Effect |
+| --- | --- | --- |
+| `--out`, also `-o` or `--output` | a new file or `-`, required | Where the answers go, one JSON line each, with the input, the label read, the labels expected, the question and the answer or an opening. |
+| `--calls` | a whole number or `auto`, required | The most calls to make; `auto` allows one for each miss. A budget short of every miss is refused before any call. |
+| `--output-tokens` | a whole number, 512 by default | Each answer's cap, a thinking model's thought included. |
+| `--token-budget` | a whole number, none by default | The most output tokens in all. |
+| `--withhold` | a file, or `-` | Refuses, before any call, a frame whose text the set withholds. |
+| `--json` | flag | Prints the misses planned and asked, the inputs read as expected, the tokens reported as `usage`, the openings, why it stopped, its exit status, its warnings and every answer, as one JSON object. |
+
+---
+
 ### How firm a verdict is
 
 `stats` reads the kept runs of one frame and reports, beside each verdict,

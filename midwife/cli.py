@@ -40,6 +40,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__, errors, recoil, stats
+from .ask import Answer, _misses, ask
 from .errors import (
     BatteryError,
     FrameError,
@@ -678,6 +679,105 @@ def command_report(args) -> int:
     else:
         print(render_report(frame, records))
     return 0
+
+
+def command_ask(args) -> int:
+    """`gadfly ask`: one question to the frame's own model for each input
+    whose baseline missed its expected answer, each answer kept as it comes."""
+    frame = load_frame(args.frame)
+    records = load_records(args.records)
+    withhold = _withhold(args)
+    if args.calls == "auto":  # one call for each miss; a budget allows one at least
+        args.calls = max(1, len(_misses(frame, records)))
+    out = Path(args.out)
+    streamed = args.out == "-"  # the answers own standard output; the rest is a message
+    if streamed and args.json:
+        raise UsageError(
+            "--json and --out - both print to standard output", "choose a file for --out"
+        )
+    if not streamed:
+        _new_file(out, "answers are never written over; choose a new --out")
+    where, say = ("standard output", sys.stderr) if streamed else (_shell(str(out)), sys.stdout)
+    files = []  # the file is made by the first answer, so a refusal leaves none
+
+    def opened():
+        return sys.stdout if streamed else out.open("x", encoding="utf-8")
+
+    def keep(answer: Answer) -> None:
+        line = json.dumps(answer.as_dict(), ensure_ascii=False) + "\n"
+        if not files:
+            files.append(opened())
+        files[0].write(line)
+        files[0].flush()
+
+    try:
+        with warnings.catch_warnings(record=True) as caught:  # said below, as run says them
+            warnings.simplefilter("always", GadflyWarning)
+            result = ask(
+                frame,
+                records,
+                Budget(args.calls, args.output_tokens, args.token_budget),
+                withhold=withhold,
+                on_answer=keep,
+            )
+    finally:
+        if not streamed:
+            for file in files:
+                file.close()
+    if not files and not streamed:  # nothing was asked: the file is still made, empty
+        out.open("x", encoding="utf-8").close()
+    openings = Counter(a.opening for a in result.answers if a.opening is not None)
+    status = (
+        OpeningWarning.exit
+        if result.answers and sum(openings.values()) == len(result.answers)
+        else StoppedWarning.exit
+        if result.stopped
+        else 0
+    )
+    raised = []
+    for warning in (w.message for w in caught if issubclass(w.category, GadflyWarning)):
+        gives = warning.exit
+        if isinstance(warning, OpeningWarning):
+            gives = OpeningWarning.exit if status == OpeningWarning.exit else 0
+            if gives:
+                warning.add_note("nothing was answered; ask again into a new file once it answers")
+        if isinstance(warning, StoppedWarning):
+            warning.add_note("ask again into a new file with a budget that covers every miss")
+        raised.append((warning, gives))
+    if args.json:
+        payload = {
+            "frame": frame.name,
+            "hash": frame.hash,
+            "out": str(out),
+            "planned": result.planned,
+            "asked": len(result.answers),
+            "expected": result.expected,
+            "usage": result.usage,
+            "stopped": result.stopped,
+            "openings": dict(openings.most_common()),
+            "exit": status,
+            "warnings": [described(warning, gives) for warning, gives in raised],
+            "answers": [answer.as_dict() for answer in result.answers],
+        }
+        print(json.dumps(payload, indent=2))
+    else:
+        print(
+            f"asked {len(result.answers)} of {result.planned} inputs that missed "
+            f"their expected answer, into {where}",
+            file=say,
+        )
+        if result.expected:
+            print(f"read as expected and not asked: {len(result.expected)} inputs", file=say)
+        for answer in result.answers:
+            read = "answers that did not agree" if answer.label is None else answer.label
+            wanted = " or ".join(answer.expected)
+            print(f"{plain(answer.input)} read {read}, expected {wanted}", file=say)
+            said = answer.answer if answer.answer is not None else f"no answer, {answer.opening}"
+            print(f"  {plain(said)}", file=say)
+        for warning, _ in raised:
+            notes = list(getattr(warning, "__notes__", []))
+            print(f"{type(warning).__name__}: {warning}", *notes, sep="\n", file=sys.stderr)
+    return status
 
 
 def command_check_frame(args) -> int:
@@ -1406,6 +1506,25 @@ def parser() -> argparse.ArgumentParser:
     report.add_argument("--json", action="store_true", help="print JSON instead of text")
     report.set_defaults(func=command_report)
 
+    asked = command("ask", help="ask the reader about each input that missed its expected answer")
+    asked.add_argument("frame", help="the frame the records were made under, or - for stdin")
+    asked.add_argument("records", help="the records, a JSON Lines file, or - for stdin")
+    asked.add_argument(
+        "--out", "-o", "--output", required=True, help="a new JSON Lines file, or - for stdout"
+    )
+    asked.add_argument(
+        "--calls", required=True, type=_calls, help="the most calls to make, or auto for one a miss"
+    )
+    asked.add_argument("--output-tokens", type=int, default=512, help="each answer's cap")
+    asked.add_argument("--token-budget", type=int, help="the most output tokens in all")
+    asked.add_argument(
+        "--withhold",
+        metavar="FILE",
+        help="refuse before any call a frame holding text it withholds",
+    )
+    asked.add_argument("--json", action="store_true", help="print JSON instead of text")
+    asked.set_defaults(func=command_ask)
+
     check = command("check-frame", help="check a frame before any call")
     check.add_argument("frame", help="the frame, a JSON file, or - for stdin")
     check.add_argument(
@@ -1581,6 +1700,7 @@ def parser() -> argparse.ArgumentParser:
     gated.set_defaults(func=command_gate)
 
     root.commands = {"plan": show, "run": execute, "report": report, "check-frame": check}
+    root.commands.update(ask=asked)
     root.commands.update(portfolio=portfolio, stats=counted)
     root.commands.update(walk=walked, successor=drafted, firm=firmed, gate=gated)
     return root

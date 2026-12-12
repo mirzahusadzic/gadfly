@@ -184,6 +184,19 @@ never changes a category: it is read beside one.
   control or a source that should support a sentence, carried and as expected
   together is the reading a caller wanted, with no rule of its own.
 
+#### Asking about a miss
+
+Where a baseline missed its expected labels, [`gadfly ask`](command-line.md#ask-about-a-miss)
+asks the frame's own model once which words in the lines decide what it read,
+and what they would need where they do not settle it. The answer is a hint for
+the next frame: supply what it names as a new frame, and keep it only if
+`expected` moves when that frame is run.
+
+- **It never judges.** The answers go to a file of their own; no rule,
+  report or count reads them.
+- **It counts first.** Each miss is one call, counted before any is made, under
+  the frame's own model and data policy.
+
 ---
 
 ### Several inputs

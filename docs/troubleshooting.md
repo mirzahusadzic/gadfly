@@ -46,6 +46,8 @@ When Gadfly prints what to do, it opens the second column.
 | `UsageError: - reads standard input, which is a terminal` | `pipe the file in, or name it`. |
 | `UsageError: standard input is read once` | `name - for one file at most`. |
 | `UsageError: --json and --out - both print to standard output` | `choose a file for --out`. |
+| `UsageError: frame 'refund' names no expected answer` | `ask asks about the inputs whose baseline missed theirs; name them under expected in a new frame, and run it`. `ask` picks what to ask by the labels the frame names under `expected`, so it has nothing to pick from. |
+| `UsageError: asking needs 2 calls and the budget allows 1` | `allow one call for each input that missed its expected answer, or --calls auto`. Nothing was spent and no file made. |
 | `UsageError: the token budget (0) is spent` | `--token-budget must cover one call's --output-tokens`. Nothing was spent and no file made. |
 | `UsageError: frame 'Mirza' has no span 'nope'` | Name with `--span` one of the spans of the frame `--from` names, by its id. |
 | `UsageError: frame 'Mirza' offers no kind for its decision to climb as` | `name one under offers`. A decision climbs as a piece of the kind its frame offers; without `offers` it climbs as none. |
@@ -196,6 +198,7 @@ reach what it needs, and no call was made.
 | `BatteryError: a maker makes either an artefact or an opening` | A maker of your own made a `Made` with both a text and an opening, or neither. Return the text it wrote, or `Made(None, opening=...)` that says why there is none. |
 | `BatteryError: input 'q1' holds the line that parts a body from its input` | `the maker reads what comes before the last '---' line; keep such lines out of inputs and renamings`, from a crossing, whose maker reads the body. From a branch, whose maker reads the input: `the maker reads what comes after the last '---' line; keep such lines out of inputs and renamings`, and there a line of dashes counts in any spacing or line ending. |
 | `BatteryError: battery.maker.instruction says what the maker writes` | A `crossing` or `branch` battery's maker line, `unified` or `egemma`, has no instruction of its own to write the artefact by; the frame's instruction is the reader's. |
+| `BatteryError: battery kind 'egemma' cannot be asked` | `ask makes its calls through the unified router for a unified frame; for another kind, give midwife.ask.ask a maker in Python`. Pass `maker=` to `ask`: any object with `make(line, text, max_output_tokens)`, as a crossing's maker has. The command line asks unified frames only. |
 | `BatteryError: battery.maker names kind 'needs', which Branch() does not make` | `Branch() makes each side of kind unified or egemma; for another, make one with Branch(maker, reader)`. `--battery midwife.batteries.branch:Branch` makes each side from its line: through the router (`unified`) or on this machine's eGemma (`egemma`). The same holds for `battery.reader`. |
 | `BatteryError: the eGemma maker reads no 'also'` | A maker line of kind `egemma` takes `instruction`, `reasoning`, `temperature`, `model` and `revision`; leave out the key named. |
 | `BatteryError: battery.maker.temperature is a number between 0 and 2` | The eGemma maker's temperature, as the `egemma` battery's own. |
@@ -225,6 +228,7 @@ was spent. These are Python's own errors, said in plain words.
 | `IsADirectoryError: 'runs' is a folder, not a file` | Name the file in the folder, not the folder. |
 | `NotADirectoryError: path 'notes.txt/frame.json' runs through a file, not a folder` | A part of the path that should be a folder is a file. Check the path. |
 | `FileExistsError: file 'records.jsonl' exists already` | `kept records are never written over; choose a new --out, or finish it with --kept`. To finish a stopped run, pass its file as `--kept` with a new `--out`. |
+| `FileExistsError: file 'answers.jsonl' exists already` | `answers are never written over; choose a new --out`. `gadfly ask` writes a new file only. |
 | `FileExistsError: file 'kiran.json' exists already` | `a frame is never written over; choose a new --out`. `gadfly successor` writes a new file only; without `--out` it prints the frame. |
 
 ---
@@ -252,6 +256,7 @@ call did.
 | You see | What to do |
 | --- | --- |
 | `OpeningWarning: 10 of 10 calls came back as openings, most often 'eGemma could not be reached (ConnectionRefusedError)' (10 times)` | `nothing was read; run again into a new file once it answers`. Nothing answers at `EGEMMA_URL`, by default `http://127.0.0.1:8000`: start eGemma, or point the variable at it. |
+| `OpeningWarning: 2 of 2 questions came back as openings, most often 'the maker failed (RuntimeError)' (2 times)` | `nothing was answered; ask again into a new file once it answers`. `ask` exits with 1 when every question came back so; an answer that is an opening says why in its `opening`. |
 | `OpeningWarning: 24 of 24 calls came back as openings, most often 'the reader could not be reached (ConnectionRefused)' (24 times)` | `nothing was read; ask again once it answers`. `firm` says it for each run it asked, and exits with 1 when every call it made came back so. |
 | `"the engine's reply does not say which readings it took"` or `"the engine's reply names other readings than were sent"` | With `"readings": "tab"`, Tendora's engine must list in `served.readings` exactly the statements it was sent a reading for; an engine that does not take readings answered from the bare statements, so no label is read. Run an engine that takes them. |
 | `"line 3 of the statements has nothing before its TAB, so the engine was not asked"` | A crossing's maker wrote a statement line with nothing on one side of its TAB, so that call was not sent. The maker's instruction should ask for the text, a TAB, then the reading, on every line. |
@@ -284,6 +289,7 @@ exits with 3 too, its verdict not yet firm.
 
 | You see | What to do |
 | --- | --- |
+| `StoppedWarning: asking stopped after 1 of 3 questions; the token budget cannot cover another answer` | `ask again into a new file with a budget that covers every miss`. Raise `--token-budget`, or leave it out; a maker that spends past `--output-tokens` stops it the same way, with its own reason. |
 | `StoppedWarning: the run stopped after 3 of 8 calls; the token budget (30) is spent` | `finish with --kept 'records.jsonl' and a new --out`. Raise `--token-budget` first. |
 | `StoppedWarning: the run stopped after 2 of 21 calls; the battery stopped the run ('the key was refused')` | `finish with --kept 'records.jsonl' and a new --out`. The battery or its maker raised `StopRun`: its harness failed, not the frame, and the call it stopped left no record. Fix what the reason names, then finish the run. |
 | `StoppedWarning: the run stopped after 1 of 8 calls; the battery reported 900 output tokens for a call capped at 64` | `finish with --kept 'records.jsonl' and a new --out`. The battery spent more output tokens on one call than `--output-tokens` allows, and that call's record is kept. A battery that writes before it answers spends tokens on the whole call: set `--output-tokens` to what a whole call may spend. |

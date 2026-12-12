@@ -17,6 +17,7 @@ Gadfly tests whether a decision rests on the evidence it is said to rest on: a f
 | The run loop, budget, cancellation, records | `midwife/pipeline.py`, `midwife/types.py` |
 | Verdict rules, levels, evidence, obligations | `midwife/verdict.py` |
 | Several frames counted, never combined | `midwife/portfolio.py` |
+| Asking the reader about each input that missed its expected answer, the answers kept apart from every verdict | `midwife/ask.py`, `gadfly ask`, held by `tests/test_ask.py` |
 | Statistics beside a verdict: intervals, tests, power, stability, pooling | `midwife/stats.py`, `gadfly stats` |
 | Recoil: a piece climbs a chain of frames to the holes it fills, each fit asked until firm | `midwife/recoil.py`, held by `tests/test_recoil.py`; its commands `walk`, `successor`, `firm` and `gate` in `midwife/cli.py`, held by `tests/test_recoil_cli.py` |
 | Text that must not leave the machine, refused before any call | `midwife/withhold.py`, held by `tests/test_withhold.py`; each battery's optional `trains(frame)` |

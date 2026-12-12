@@ -14,6 +14,8 @@ and on GitHub. For narrative guidance start with
   `Battery`.
 - **[`midwife.verdict`](#midwifeverdict):** categories, levels, evidence and
   obligations.
+- **[`midwife.ask`](#midwifeask):** one question to the reader about each
+  input that missed its expected answer, kept apart from every verdict.
 - **[`midwife.stats`](#midwifestats):** how firm each trial and verdict is,
   and how likely a quorum is to reach a level.
 - **[`midwife.withhold`](#midwifewithhold):** text that must not leave this
@@ -25,7 +27,7 @@ and on GitHub. For narrative guidance start with
 - **`midwife.batteries.*`:** the shipped loopback batteries, two critics,
   `local-json`, `tendora`, and `crossing`, which reads across a boundary.
 - **[`midwife.cli`](#midwifecli):** the `gadfly` command, with plan, run,
-  report, stats, check-frame and portfolio.
+  report, ask, stats, check-frame and portfolio.
 - **[`midwife.portfolio`](#midwifeportfolio):** several frames' verdicts
   counted, never combined.
 
@@ -730,6 +732,89 @@ for ordered labels, those below (or above) the baseline.
 ```python
 allowed_for(frame, base, trial="ablation")
 ```
+<!-- end api -->
+
+<!-- api midwife.ask -->
+
+---
+
+### midwife.ask
+
+Asking the reader: for each input whose baseline did not read a label its
+frame names under `expected`, one fixed question to the frame's own model
+about what it read. The answers are hints for whoever writes the next frame:
+they are kept apart from the records, and no verdict, report or count reads
+them, so no model judges anything.
+
+A miss is asked through a maker of the frame's battery kind (the unified
+router's, unless another is given), under the frame's own model, reasoning
+and data policy, with the frame's reading instruction quoted as the rules the
+input was read under. The question offers no choice between answers: it asks
+which words decide the answer read, and what the lines would need where they
+do not settle it. The calls are counted before any is made, a withhold set is
+applied first, and the budget is never passed.
+
+#### Answer
+
+One miss asked about: the input, the label its baseline read (None
+where its calls did not agree), the labels it was expected to read, the
+question, the prompt's digest, and the answer or an opening that says why
+there is none, with what the call spent and what served it.
+
+```python
+@dataclass(frozen=True)
+class Answer
+```
+
+##### Answer.as_dict
+
+The answer as a plain dict, as a caller keeps it (JSON Lines, say).
+
+```python
+as_dict()
+```
+
+#### AskResult
+
+What `ask` did: the answers, in input order; the inputs that read as
+expected and were not asked; and why it stopped, if it stopped short.
+
+```python
+@dataclass
+class AskResult
+```
+
+AskResult has these properties:
+
+- **`usage`:** `dict[str, int]`. Each count the calls reported, summed by name, as `run` sums them.
+
+#### ask
+
+Ask the frame's own model about each input whose baseline missed its
+expected labels, once each, and hand each answer on as it exists.
+
+```python
+ask(
+    frame,
+    records,
+    budget,
+    *,
+    maker=None,
+    withhold=None,
+    on_answer=lambda answer: None,
+)
+```
+
+`maker` makes the call, a crossing maker (`make(line, text, cap)`); by
+default the unified router's, for a frame whose battery is unified, under
+the battery's own line. A frame with no `expected` is refused, and so are
+records another frame made; every input read as expected asks nothing.
+Before any call: a budget that cannot cover every question is refused,
+and with `withhold` a frame whose text the set withholds (its training
+part only when the maker says its calls may train). A maker that fails
+gives an opening, never a guessed answer; one that reports more output
+than the cap stops the asking after its call. Openings and a stop are
+raised as warnings, as `run` raises them.
 <!-- end api -->
 
 <!-- api midwife.stats -->
@@ -2762,6 +2847,15 @@ command_run(args)
 
 ```python
 command_report(args)
+```
+
+#### command_ask
+
+`gadfly ask`: one question to the frame's own model for each input
+whose baseline missed its expected answer, each answer kept as it comes.
+
+```python
+command_ask(args)
 ```
 
 #### command_check_frame
