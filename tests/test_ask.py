@@ -614,7 +614,9 @@ def test_the_answers_file_is_made_before_the_first_call(unified, monkeypatch):
     frame, records, tmp = unified
     out = tmp / ("a" * 300)
     assert main(["ask", str(frame), str(records), "--out", str(out), "--calls", "1"]) == 7
-    assert made[0].calls == []
+    # Python 3.13's is_dir raises on the long name, so the path is refused
+    # before any maker is made; later Pythons make one and refuse at opening
+    assert all(maker.calls == [] for maker in made)
 
 
 def test_what_a_sink_does_to_an_answer_cannot_change_its_charge(raw):
