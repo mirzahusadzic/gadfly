@@ -258,6 +258,7 @@ Frame has these properties:
 - **`outside_scope`:** `str | None`
 - **`holes`:** `tuple[dict[str, str], ...]`
 - **`offers`:** `str | None`
+- **`expected`:** `dict[str, list[str]]`. The labels each input's baseline may read, by the input's id: a prediction the frame's hash names, read beside the category.
 
 #### canonical
 
@@ -594,7 +595,9 @@ prompt and what served it.
 
 One input's verdict: its category, each trial's agreed level (None
 where the quorum did not agree), the evidence for the category, and the
-obligations it leaves open.
+obligations it leaves open. Where the frame names the labels this input's
+baseline may read, `expected` holds them and whether the baseline read
+one (`met`), beside the category and never changing it.
 
 ```python
 @dataclass
@@ -603,7 +606,8 @@ class Finding
 
 ##### Finding.as_dict
 
-The finding as a plain dict.
+The finding as a plain dict, with `expected` only where the frame
+names one.
 
 ```python
 as_dict()
@@ -611,7 +615,9 @@ as_dict()
 
 #### Overall
 
-The frame's one category over its test domain: every input's.
+The frame's one category over its test domain: every input's. Where the
+frame names expected labels, `expected` says for each such input whether
+its baseline read one of them.
 
 ```python
 @dataclass
@@ -620,7 +626,8 @@ class Overall
 
 ##### Overall.as_dict
 
-The verdict as a plain dict.
+The verdict as a plain dict, with `expected` only where the frame
+names one.
 
 ```python
 as_dict()
@@ -2917,7 +2924,9 @@ class Entry
 #### summarize
 
 Counts by category, the frames in each, the obligations frames share,
-and the frames whose inputs reached different categories.
+and the frames whose inputs reached different categories; where any frame
+names expected labels, the frames whose baselines all read theirs and the
+inputs of the rest that did not.
 
 ```python
 summarize(entries)

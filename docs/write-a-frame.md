@@ -169,6 +169,7 @@ These keys choose the trials and how their answers are read.
 | `standing.quorum`, `standing.agree` | yes | whole numbers, `1 <= agree <= quorum` | calls per trial, and how many alike make a level |
 | `standing.stable` | no | true or false, with `repeat` | that baseline and repeat may not split |
 | `carriage` | no | `all-checks` (the default) or `listed` | whether an open check holds a category back |
+| `expected` | no | input ids, each with a list of labels | the labels each input's baseline may read, said before the first call ([read beside the category](reading-a-verdict.md#an-expected-answer)) |
 
 #### The receiving side and the battery
 
@@ -248,6 +249,7 @@ For problems after a run, see [Refused records](reading-a-verdict.md#refused-rec
 | `bypass removes exactly the anchors` | choose the separate connection whose removal should expose the opening |
 | `cumulative adds no span to the anchors` | cumulative must remove at least one additional span |
 | `two inputs share an id` | input ids are record keys and must be unique |
+| `expected names input 'x9', which the frame does not have` | name each input by its id, and give it one of the frame's labels |
 | `allowed 'lower' needs observe.order` | declare the full label order before using a direction |
 | `the frame does not say its baseline` | pin $B_0$; do not leave the comparison implicit |
 | `this frame asks for battery 'x', not 'y'`, from `run` | make `battery.kind` and the battery class's `name` the same string |

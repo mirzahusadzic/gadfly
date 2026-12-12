@@ -393,6 +393,20 @@
         }
       },
       "description": "The receiving owner's independent check of the outsideScope exclusion."
+    },
+    "expected": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "The labels each input's baseline may read, by the input's id: a prediction the hash names, read beside the category and never changing it."
     }
   },
   "$defs": {

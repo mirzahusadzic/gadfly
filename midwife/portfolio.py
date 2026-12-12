@@ -30,11 +30,14 @@ class Entry:
     inputs: dict[str, str]
     evidence: list[str] = field(default_factory=list)
     obligations: list[str] = field(default_factory=list)
+    expected: dict[str, bool] = field(default_factory=dict)
 
 
 def summarize(entries: list[Entry]) -> dict[str, Any]:
     """Counts by category, the frames in each, the obligations frames share,
-    and the frames whose inputs reached different categories."""
+    and the frames whose inputs reached different categories; where any frame
+    names expected labels, the frames whose baselines all read theirs and the
+    inputs of the rest that did not."""
     if not entries:
         raise UsageError("a portfolio needs at least one frame")
     names = [entry.name for entry in entries]
@@ -50,7 +53,7 @@ def summarize(entries: list[Entry]) -> dict[str, Any]:
             obligations[obligation].append(entry.name)
         if len(set(entry.inputs.values())) > 1:
             input_disagreements[entry.name] = entry.inputs
-    return {
+    summary = {
         "frames": len(entries),
         "categories": dict(sorted(counts.items())),
         "by_category": dict(sorted(by_category.items())),
@@ -59,6 +62,17 @@ def summarize(entries: list[Entry]) -> dict[str, Any]:
         },
         "input_disagreements": input_disagreements,
     }
+    expecting = [entry for entry in entries if entry.expected]
+    if expecting:  # only where a frame names expected labels, so other portfolios read as before
+        summary["expected"] = {
+            "met": [entry.name for entry in expecting if all(entry.expected.values())],
+            "missed": {
+                entry.name: [x for x, met in entry.expected.items() if not met]
+                for entry in expecting
+                if not all(entry.expected.values())
+            },
+        }
+    return summary
 
 
 def entry_from(document: dict[str, Any]) -> Entry:
@@ -70,6 +84,7 @@ def entry_from(document: dict[str, Any]) -> Entry:
     name = document.get("frame", document.get("name", "unnamed"))
     inputs = overall.get("inputs", {})
     evidence, obligations = overall.get("evidence", []), overall.get("obligations", [])
+    expected = overall.get("expected", {})
     if not (
         isinstance(name, str)
         and isinstance(document.get("hash", ""), str)
@@ -77,6 +92,8 @@ def entry_from(document: dict[str, Any]) -> Entry:
         and all(isinstance(k, str) and v in CATEGORIES for k, v in inputs.items())
         and all(isinstance(x, list) and all(isinstance(s, str) for s in x)
                 for x in (evidence, obligations))
+        and isinstance(expected, dict)
+        and all(isinstance(k, str) and isinstance(v, bool) for k, v in expected.items())
     ):  # fmt: skip
         raise RecordsError(refusal)
     return Entry(
@@ -86,4 +103,5 @@ def entry_from(document: dict[str, Any]) -> Entry:
         inputs=inputs,
         evidence=list(evidence),
         obligations=list(obligations),
+        expected=dict(expected),
     )

@@ -71,31 +71,45 @@ TURNS = (
 class Finding:
     """One input's verdict: its category, each trial's agreed level (None
     where the quorum did not agree), the evidence for the category, and the
-    obligations it leaves open."""
+    obligations it leaves open. Where the frame names the labels this input's
+    baseline may read, `expected` holds them and whether the baseline read
+    one (`met`), beside the category and never changing it."""
 
     input: str
     category: str
     levels: dict[str, str | None]
     evidence: list[str] = field(default_factory=list)
     obligations: list[str] = field(default_factory=list)
+    expected: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
-        """The finding as a plain dict."""
-        return self.__dict__.copy()
+        """The finding as a plain dict, with `expected` only where the frame
+        names one."""
+        kept = self.__dict__.copy()
+        if kept["expected"] is None:
+            del kept["expected"]
+        return kept
 
 
 @dataclass
 class Overall:
-    """The frame's one category over its test domain: every input's."""
+    """The frame's one category over its test domain: every input's. Where the
+    frame names expected labels, `expected` says for each such input whether
+    its baseline read one of them."""
 
     category: str
     inputs: dict[str, str]
     evidence: list[str] = field(default_factory=list)
     obligations: list[str] = field(default_factory=list)
+    expected: dict[str, bool] | None = None
 
     def as_dict(self) -> dict[str, Any]:
-        """The verdict as a plain dict."""
-        return self.__dict__.copy()
+        """The verdict as a plain dict, with `expected` only where the frame
+        names one."""
+        kept = self.__dict__.copy()
+        if kept["expected"] is None:
+            del kept["expected"]
+        return kept
 
 
 def overall(findings: list[Finding]) -> Overall:
@@ -125,7 +139,8 @@ def overall(findings: list[Finding]) -> Overall:
     obligations += [
         f"in {f.input}, {o}" for f in findings for o in f.obligations if o not in shared
     ]
-    return Overall(category, inputs, evidence, obligations)
+    met = {f.input: f.expected["met"] for f in findings if f.expected is not None}
+    return Overall(category, inputs, evidence, obligations, met or None)
 
 
 def level(observations: list[str | None], agree: int) -> str | None:
@@ -178,9 +193,13 @@ def judge(frame: Frame, records: list[dict[str, Any]]) -> list[Finding]:
     for x in frame.inputs:
         samples = {t: seen.get((x["id"], t), []) for t in planned}
         levels = {t: _level_of(frame, s, t in whole) for t, s in samples.items()}
-        findings.append(
-            _unasked(frame, x["id"], levels, samples) or _finding(frame, x["id"], levels, samples)
+        finding = _unasked(frame, x["id"], levels, samples) or _finding(
+            frame, x["id"], levels, samples
         )
+        may = _read_once(frame).get("expected", {}).get(x["id"])
+        if may is not None:  # a prediction read beside the category, never changing it
+            finding.expected = {"labels": may, "met": levels.get("baseline") in may}
+        findings.append(finding)
     return findings
 
 

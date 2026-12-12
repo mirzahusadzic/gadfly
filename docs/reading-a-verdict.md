@@ -158,6 +158,34 @@ its SHA-256 and keeps as far as it fits.
 
 ---
 
+### An expected answer
+
+A frame may say, under `expected`, which labels each input's baseline may
+read, such as a control whose answer is known before the first call. The
+frame's hash names it, so it cannot be set after the answers are seen, and it
+never changes a category: it is read beside one.
+
+```json
+"expected": {"no-receipt": ["decline"]}
+```
+
+- **What `report` says:** under the overall category, `read as expected: 1
+  of 1 inputs`; under each input named, `expected: decline, and the baseline
+  read it`, or `expected: grant, but the baseline read decline`, or `but the
+  baseline settled on no label`.
+- **What a caller reads:** each finding's `expected`, `{"labels": ["decline"],
+  "met": true}`, and the overall verdict's `expected`, `{"no-receipt": true}`;
+  a frame without the key has neither, and reads as it did.
+- **Across frames:** `firm` says it under its last line, and `portfolio`
+  counts the frames whose baselines all read their labels, then names each
+  other frame with the inputs that did not.
+- **What it adds:** a carried verdict says the answer rests on its evidence,
+  not that the answer is the one wanted. Where the answer is known, as for a
+  control or a source that should support a sentence, carried and as expected
+  together is the reading a caller wanted, with no rule of its own.
+
+---
+
 ### Several inputs
 
 `overall` keeps each input's category and evidence, and names one category for

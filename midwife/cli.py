@@ -227,14 +227,29 @@ def render_report(frame, records: list[dict[str, Any]]) -> str:
         + (f"; {unasked} missing, none able to change a level" if unasked else ""),
         f"overall: {combined.category}",
     ]
+    if combined.expected is not None:
+        met = sum(combined.expected.values())
+        rows.append(f"  read as expected: {met} of {len(combined.expected)} inputs")
     rows.extend(f"  {line}" for line in combined.evidence)
     rows.extend(f"  obligation: {line}" for line in combined.obligations)
     for finding in findings:
         rows.append(f"{finding.input}: {finding.category}")
+        if finding.expected is not None:
+            rows.append(f"  expected: {_expected(finding)}")
         rows.extend(f"  level {trial}: {level}" for trial, level in finding.levels.items())
         rows.extend(f"  evidence: {line}" for line in finding.evidence)
         rows.extend(f"  obligation: {line}" for line in finding.obligations)
     return "\n".join(rows)
+
+
+def _expected(finding) -> str:
+    # the labels the frame expects this input's baseline to read, and what it read
+    label, read = " or ".join(finding.expected["labels"]), finding.levels.get("baseline")
+    if finding.expected["met"]:
+        return f"{label}, and the baseline read it"
+    if read is None:
+        return f"{label}, but the baseline settled on no label"
+    return f"{label}, but the baseline read {read}"
 
 
 def _settled_calls(frame, records: list[dict[str, Any]]) -> int:
@@ -765,6 +780,12 @@ def command_portfolio(args) -> int:
         print("open in several frames:")
         for obligation, names in summary["shared_obligations"].items():
             print(f"  {plain(obligation)} ({', '.join(map(plain, names))})")
+    expected = summary.get("expected")
+    if expected is not None:
+        met = len(expected["met"])
+        print(f"read as expected: {met} of {met + len(expected['missed'])} frames")
+        for name, inputs in expected["missed"].items():
+            print(f"  not in {plain(name)} ({', '.join(map(plain, inputs))})")
     if summary["input_disagreements"]:
         print("frames whose inputs disagree:")
         for name, inputs in summary["input_disagreements"].items():
@@ -1218,6 +1239,9 @@ def command_firm(args) -> int:
     elif not asked.firm and not asked.stopped and many >= most:
         state += ", as many runs as --most reads"
     print(f"firm: {state}; {len(made)} calls made now{_tokens(asked.usage, asked.unthought)}")
+    for finding in asked.findings:
+        if finding.expected is not None:
+            print(f"{plain(finding.input)} expected {_expected(finding)}")
     for x, read in asked.steps.items():
         if read["remade"]:
             trials = ", ".join(plain(trial) for trial in read["remade"])

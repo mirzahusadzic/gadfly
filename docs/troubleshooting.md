@@ -110,6 +110,11 @@ common ones.
 | `FrameError: span 'r2' names a source that is not {sha256, from}` | `sha256 is 64 lowercase hex digits; from, if given, says where the text came from`. |
 | `FrameError: the body has no span 'r9'` | `anchors name spans of the body`. Name as anchors only the ids of its spans. |
 | `FrameError: required influence is tested by ablation, and none is declared` | `set ablation to true`. |
+| `FrameError: expected names one input or more, each with the labels its baseline may read` | Give `expected` as an object from input ids to lists of labels, or leave it out. |
+| `FrameError: expected gives input 'x1' no list of labels` | `give each input a list of one label or more, as allowed gives a trial`. |
+| `FrameError: expected names a label twice for input 'x1'` | Name each label once. |
+| `FrameError: expected names input 'x9', which the frame does not have` | Name each input by its `id` in `inputs`. |
+| `FrameError: expected gives input 'x1' the label 'refund', which is not one of the frame's labels` | Give each input one of `observe.labels`. |
 | `FrameError: frame 'Kiran' rests on its holes alone, so no trial has an anchor to cut` | `fill a hole first, in the frame midwife.recoil.successor drafts`. A frame whose anchors are all holes is walked by [recoil](recoil.md), never planned or run. |
 | `FrameError: the body holds no span` | `a frame's evidence is one span or more`. Holes stand in for anchors, never for the evidence. |
 | `FrameError: the body has no span 'nope'` | `the successor of frame 'Kiran' is checked as any frame is`. `gadfly successor` checks its draft before it prints or writes it, and a `--set` value made it what the parser refuses: correct that value, or leave it out and finish the draft by hand. |

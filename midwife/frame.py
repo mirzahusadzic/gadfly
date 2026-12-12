@@ -55,6 +55,7 @@ KEYS = {
     "scopeCheck",
     "holes",
     "offers",
+    "expected",
 }
 # A hole is an anchor the body is missing, by id and kind: what a piece found
 # further down a chain of frames must be to fill it (`midwife.recoil`). It may
@@ -136,6 +137,12 @@ class Frame:
     def offers(self) -> str | None:
         return self.raw.get("offers")
 
+    @property
+    def expected(self) -> dict[str, list[str]]:
+        """The labels each input's baseline may read, by the input's id: a
+        prediction the frame's hash names, read beside the category."""
+        return dict(self.raw.get("expected", {}))
+
 
 def _read_once(frame: Frame) -> dict[str, Any]:
     """The frame's text decoded once and kept with it, for Gadfly's own reading
@@ -151,7 +158,7 @@ def _read_once(frame: Frame) -> dict[str, Any]:
 # The keys a frame may leave out; null is not leaving one out, since it hashes
 # differently, so the parser refuses it as the schema does.
 OPTIONAL = {
-    "": ("materialized", "carriage", "outsideScope", "scopeCheck", "holes", "offers"),
+    "": ("materialized", "carriage", "outsideScope", "scopeCheck", "holes", "offers", "expected"),
     "observe": ("order",),
     "standing": ("stable", "most"),
     "allowed": ("bypass", "inversion", "inputInversion"),
@@ -305,6 +312,30 @@ def parse(raw: dict[str, Any]) -> Frame:
     instruction = need("instruction", str, observe)
     if not instruction.strip():
         raise FrameError("the instruction is empty")
+
+    if "expected" in raw:
+        expected = raw["expected"]
+        if not isinstance(expected, dict) or not expected:
+            raise FrameError(
+                "expected names one input or more, each with the labels its baseline may read"
+            )
+        ids = {x["id"] for x in inputs}
+        for x, may in expected.items():
+            if x not in ids:
+                raise FrameError(f"expected names input {x!r}, which the frame does not have")
+            if not isinstance(may, list) or not may:
+                raise FrameError(
+                    f"expected gives input {x!r} no list of labels",
+                    "give each input a list of one label or more, as allowed gives a trial",
+                )
+            for label in may:
+                if label not in labels:
+                    raise FrameError(
+                        f"expected gives input {x!r} the label {label!r}, "
+                        "which is not one of the frame's labels"
+                    )
+            if len(set(may)) != len(may):
+                raise FrameError(f"expected names a label twice for input {x!r}")
 
     interventions = need("interventions", dict)
     unknown = set(interventions) - set(INTERVENTIONS)
