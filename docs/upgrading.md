@@ -10,7 +10,7 @@ and until then uv answers that it does not exist. Wait a few minutes, then
 
 ---
 
-### To 0.18.0, not yet released
+### To 0.18.0
 
 No verdict or category changes, and every frame keeps its hash and its reading. A frame may now say under `expected` which labels each input's baseline may read; `report`, `firm` and `portfolio` then say whether it did, counting `read as expected: 1 of 1 inputs with an expected answer`, and each finding and overall verdict carries `expected` in `--json`, as does `firm --json` at its top ([an expected answer](reading-a-verdict.md#an-expected-answer)). A frame or a report without the key reads exactly as before.
 
