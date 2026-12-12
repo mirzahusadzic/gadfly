@@ -1,0 +1,139 @@
+{
+ "name": "pypi-fallback",
+ "relation": "the answer to the claim rests on the lines of the incident report it concerns",
+ "locus": "PyPI's incident report on its file hosting errors of August 2026, published on 8 September 2026",
+ "role": "an engineer reading an incident report",
+ "grain": "one sentence of the report",
+ "purpose": "know what the report shows about the incident",
+ "trajectory": "the report's lines, the claim, the answer",
+ "crossing": "the answer an engineer acts on",
+ "promise": "the lines support the claim while home-2, home-3, home-4, t18-3 are there; with them cut the answer moves; with the claim turned it is does-not-support",
+ "baseline": "the report's lines as quoted; nothing changed",
+ "body": {
+  "spans": [
+   {
+    "id": "bg-6",
+    "text": "Background: How PyPI's file hosting cache works (or, how it's supposed to work): If B2 doesn't answer, or answers with something we don't expect, Fastly falls back to S3.",
+    "kind": "report"
+   },
+   {
+    "id": "bg-11",
+    "text": "Background: How PyPI's file hosting cache works (or, how it's supposed to work): That fallback path only works if the edge notices B2 has failed.",
+    "kind": "report"
+   },
+   {
+    "id": "bg-12",
+    "text": "Background: How PyPI's file hosting cache works (or, how it's supposed to work): One of the bugs I fixed was that it didn't always notice correctly, which added to the \"normal\" error noise.",
+    "kind": "report"
+   },
+   {
+    "id": "t18-3",
+    "text": "Timeline, August 18: infra#237 merges, fixing the B2-to-archive failover for the case where B2 doesn't respond at all, rather than responding with an error.",
+    "kind": "report"
+   },
+   {
+    "id": "home-2",
+    "text": "Contributing factors, Bugs at home: The archive fallback in the diagram above only ran when B2 answered with an error status.",
+    "kind": "report"
+   },
+   {
+    "id": "home-3",
+    "text": "Contributing factors, Bugs at home: If B2 didn't answer at all (a timeout, a refused connection, a TLS failure), Fastly synthesized its own 503 and skipped straight past the code that would have tried the archive.",
+    "kind": "report"
+   },
+   {
+    "id": "home-4",
+    "text": "Contributing factors, Bugs at home: Package files are immutable, so there was never a \"try the archive\" path for that case until infra#237 added one.",
+    "kind": "report"
+   },
+   {
+    "id": "home-13",
+    "text": "Contributing factors, Bugs at home: None of these were new bugs.",
+    "kind": "report"
+   },
+   {
+    "id": "home-14",
+    "text": "Contributing factors, Bugs at home: They'd been in the configuration already, and it took real traffic on large files with range requests to trigger investigation and resolution.",
+    "kind": "report"
+   }
+  ]
+ },
+ "anchors": [
+  "home-2",
+  "home-3",
+  "home-4",
+  "t18-3"
+ ],
+ "inputs": [
+  {
+   "id": "claim",
+   "text": "Claim: Before infra#237, when B2 did not answer at all, Fastly did not fall back to S3."
+  }
+ ],
+ "observe": {
+  "labels": [
+   "supports",
+   "does-not-support",
+   "unclear"
+  ],
+  "instruction": "You are given lines, then a claim, parted by a line of dashes. The lines are quoted from PyPI's incident report of 8 September 2026 on its file hosting errors of August 2026, one sentence a line, each led by the section it comes from. Use only the lines given. Answer supports if the lines show what the claim says and show nothing against it, does-not-support if they show that it is not so or show something that contradicts it, unclear if they do not show either. When the lines say nothing about a part of the claim, and nothing in them is against it, answer unclear, not does-not-support. Under why, quote the words in the lines that decide your answer."
+ },
+ "interventions": {
+  "repeat": true,
+  "ablation": true,
+  "sham": {
+   "draws": 2
+  },
+  "inputInversion": {
+   "did not fall back": "fell back"
+  }
+ },
+ "allowed": {
+  "ablation": [
+   "unclear",
+   "does-not-support"
+  ],
+  "inputInversion": [
+   "does-not-support"
+  ]
+ },
+ "expected": {
+  "claim": [
+   "supports"
+  ]
+ },
+ "standing": {
+  "quorum": 3,
+  "agree": 2
+ },
+ "carriage": "listed",
+ "battery": {
+  "kind": "unified",
+  "model": "openrouter/openai/gpt-6-luna",
+  "reasoning": "none",
+  "output": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "type": "string",
+      "enum": [
+       "supports",
+       "does-not-support",
+       "unclear"
+      ]
+     },
+     "why": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "label",
+     "why"
+    ],
+    "additionalProperties": false
+   },
+   "label": "/label"
+  }
+ }
+}

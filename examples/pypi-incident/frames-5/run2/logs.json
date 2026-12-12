@@ -1,0 +1,195 @@
+{
+ "name": "pypi-logs",
+ "relation": "the answer to the claim rests on the lines of the incident report it concerns",
+ "locus": "PyPI's incident report on its file hosting errors of August 2026, published on 8 September 2026",
+ "role": "an engineer reading an incident report",
+ "grain": "one sentence of the report",
+ "purpose": "know what the report shows about the incident",
+ "trajectory": "the report's lines, the claim, the answer",
+ "crossing": "the answer an engineer acts on",
+ "promise": "the lines leave the claim unclear while t18-2 are there; with them cut the answer moves",
+ "baseline": "the report's lines as quoted; nothing changed",
+ "body": {
+  "spans": [
+   {
+    "id": "sum-1",
+    "text": "Executive summary: For about two weeks in August 2026, some PyPI users hit intermittent 502 and 503 errors downloading files from `files.pythonhosted.org`, triggering failures during installation from PyPI.",
+    "kind": "report"
+   },
+   {
+    "id": "sum-3",
+    "text": "Executive summary: Two separate problems were uncovered.",
+    "kind": "report"
+   },
+   {
+    "id": "sum-4",
+    "text": "Executive summary: A canary deployment inside Fastly's network had triggered a misconfiguration at one cache node, causing Fastly's routing layer to return 502 responses for traffic reaching the affected cache node.",
+    "kind": "report"
+   },
+   {
+    "id": "sum-5",
+    "text": "Executive summary: Separately, I found and fixed several bugs in our own Fastly configuration around origin fallback and range request behavior.",
+    "kind": "report"
+   },
+   {
+    "id": "sum-6",
+    "text": "Executive summary: Those had been there for a while, and only surfaced while digging into these reports.",
+    "kind": "report"
+   },
+   {
+    "id": "bg-2",
+    "text": "Background: How PyPI's file hosting cache works (or, how it's supposed to work): Behind the scenes, `files.pythonhosted.org` is a Fastly CDN service in front of three origins (aka 'backends').",
+    "kind": "report"
+   },
+   {
+    "id": "bg-5",
+    "text": "Background: How PyPI's file hosting cache works (or, how it's supposed to work): On the reader (installer) path, Fastly tries B2 first.",
+    "kind": "report"
+   },
+   {
+    "id": "bg-6",
+    "text": "Background: How PyPI's file hosting cache works (or, how it's supposed to work): If B2 doesn't answer, or answers with something we don't expect, Fastly falls back to S3.",
+    "kind": "report"
+   },
+   {
+    "id": "t15-1",
+    "text": "Timeline, August 15: Fastly's report places the start of the problem on this Saturday, at a single Seattle-area cache node.",
+    "kind": "report"
+   },
+   {
+    "id": "t17-1",
+    "text": "Timeline, August 17: The first two reports of persistent 502s from `files.pythonhosted.org` are opened, #11895/#11897.",
+    "kind": "report"
+   },
+   {
+    "id": "t18-1",
+    "text": "Timeline, August 18: #11908 adds a detailed reproduction, showing 88 recorded 502s over six hours, across 32 unrelated packages, including the small `.whl.metadata` range requests installers use to read PEP 658 metadata.",
+    "kind": "report"
+   },
+   {
+    "id": "t18-2",
+    "text": "Timeline, August 18: With three open network reports, I go digging in Datadog Logs for the corresponding PyPI Files errors and find nothing of consequence.",
+    "kind": "report"
+   },
+   {
+    "id": "t18-3",
+    "text": "Timeline, August 18: infra#237 merges, fixing the B2-to-archive failover for the case where B2 doesn't respond at all, rather than responding with an error.",
+    "kind": "report"
+   },
+   {
+    "id": "t19-1",
+    "text": "Timeline, August 19: #11925 isolates the problem to one Fastly cache node, `cache-pae2080020`: 502 for every request routed to it, for over 19 hours, confirmed by `x-served-by` headers on the failing responses.",
+    "kind": "report"
+   },
+   {
+    "id": "t19-2",
+    "text": "Timeline, August 19: Fastly's network operations removes a routing override sending a slice of our traffic to the affected point of presence.",
+    "kind": "report"
+   },
+   {
+    "id": "can-1",
+    "text": "Contributing factors, POP goes the canary: Fastly runs a canary cohort, a subset of their fleet running caching and routing software ahead of a full rollout.",
+    "kind": "report"
+   },
+   {
+    "id": "can-3",
+    "text": "Contributing factors, POP goes the canary: A partial rollback during a canary deployment left the caching configuration on one Seattle point of presence (POP) reverted while the routing configuration in front of it was not.",
+    "kind": "report"
+   },
+   {
+    "id": "can-4",
+    "text": "Contributing factors, POP goes the canary: The mismatch caused that routing layer to return 502s.",
+    "kind": "report"
+   },
+   {
+    "id": "home-1",
+    "text": "Contributing factors, Bugs at home: While that was going on, I found unrelated bugs in our own configuration that produced the same symptom: elevated 502s, and in a few cases 501s that looked like 502s from outside.",
+    "kind": "report"
+   },
+   {
+    "id": "home-2",
+    "text": "Contributing factors, Bugs at home: The archive fallback in the diagram above only ran when B2 answered with an error status.",
+    "kind": "report"
+   },
+   {
+    "id": "home-3",
+    "text": "Contributing factors, Bugs at home: If B2 didn't answer at all (a timeout, a refused connection, a TLS failure), Fastly synthesized its own 503 and skipped straight past the code that would have tried the archive.",
+    "kind": "report"
+   },
+   {
+    "id": "vol-1",
+    "text": "5xx volume over time: Fastly's own real-time analytics for the file hosting service show B2 errors (blue) climbing from August 15 onward while the S3 archive backend (pink) stays flat at zero, because the fallback that should have been routing failures there wasn't firing yet:",
+    "kind": "report"
+   }
+  ]
+ },
+ "anchors": [
+  "t18-2"
+ ],
+ "inputs": [
+  {
+   "id": "claim",
+   "text": "Claim: PyPI's Datadog Logs showed nothing of consequence because the 502s were returned by Fastly's routing layer before requests reached PyPI's backends."
+  }
+ ],
+ "observe": {
+  "labels": [
+   "supports",
+   "does-not-support",
+   "unclear"
+  ],
+  "instruction": "You are given lines, then a claim, parted by a line of dashes. The lines are quoted from PyPI's incident report of 8 September 2026 on its file hosting errors of August 2026, one sentence a line, each led by the section it comes from. Use only the lines given. Answer supports if the lines show what the claim says and show nothing against it, does-not-support if they show that it is not so or show something that contradicts it, unclear if they do not show either. When the lines say nothing about a part of the claim, and nothing in them is against it, answer unclear, not does-not-support. Under why, quote the words in the lines that decide your answer."
+ },
+ "interventions": {
+  "repeat": true,
+  "ablation": true,
+  "sham": {
+   "draws": 2
+  }
+ },
+ "allowed": {
+  "ablation": [
+   "supports",
+   "does-not-support"
+  ]
+ },
+ "expected": {
+  "claim": [
+   "unclear"
+  ]
+ },
+ "standing": {
+  "quorum": 3,
+  "agree": 2
+ },
+ "carriage": "listed",
+ "battery": {
+  "kind": "unified",
+  "model": "openrouter/openai/gpt-6-luna",
+  "reasoning": "none",
+  "output": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "type": "string",
+      "enum": [
+       "supports",
+       "does-not-support",
+       "unclear"
+      ]
+     },
+     "why": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "label",
+     "why"
+    ],
+    "additionalProperties": false
+   },
+   "label": "/label"
+  }
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "name": "pypi-recovery",
+ "relation": "the answer to the claim rests on the lines of the incident report it concerns",
+ "locus": "PyPI's incident report on its file hosting errors of August 2026, published on 8 September 2026",
+ "role": "an engineer reading an incident report",
+ "grain": "one sentence of the report",
+ "purpose": "know what the report shows about the incident",
+ "trajectory": "the report's lines, the claim, the answer",
+ "crossing": "the answer an engineer acts on",
+ "promise": "the lines not support the claim while t20-1, t28-1 are there; with them cut the answer moves; with the claim turned it is supports",
+ "baseline": "the report's lines as quoted; nothing changed",
+ "body": {
+  "spans": [
+   {
+    "id": "t19-1",
+    "text": "Timeline, August 19: #11925 isolates the problem to one Fastly cache node, `cache-pae2080020`: 502 for every request routed to it, for over 19 hours, confirmed by `x-served-by` headers on the failing responses.",
+    "kind": "report"
+   },
+   {
+    "id": "t20-1",
+    "text": "Timeline, August 20: Fastly observes recovery at the affected point of presence, and later confirms the elevated error rate has stopped.",
+    "kind": "report"
+   },
+   {
+    "id": "t28-1",
+    "text": "Timeline, August 28: Fastly patches the underlying canary configuration bug on their side, and excludes all PSF traffic, including PyPI, from their canary cohort.",
+    "kind": "report"
+   },
+   {
+    "id": "can-3",
+    "text": "Contributing factors, POP goes the canary: A partial rollback during a canary deployment left the caching configuration on one Seattle point of presence (POP) reverted while the routing configuration in front of it was not.",
+    "kind": "report"
+   },
+   {
+    "id": "can-4",
+    "text": "Contributing factors, POP goes the canary: The mismatch caused that routing layer to return 502s.",
+    "kind": "report"
+   }
+  ]
+ },
+ "anchors": [
+  "t20-1",
+  "t28-1"
+ ],
+ "inputs": [
+  {
+   "id": "claim",
+   "text": "Claim: The 502s at the affected point of presence stopped only after Fastly excluded PSF traffic from its canary cohort."
+  }
+ ],
+ "observe": {
+  "labels": [
+   "supports",
+   "does-not-support",
+   "unclear"
+  ],
+  "instruction": "You are given lines, then a claim, parted by a line of dashes. The lines are quoted from PyPI's incident report of 8 September 2026 on its file hosting errors of August 2026, one sentence a line, each led by the section it comes from. Use only the lines given. Answer supports if the lines show what the claim says and show nothing against it, does-not-support if they show that it is not so or show something that contradicts it, unclear if they do not show either. When the lines say nothing about a part of the claim, and nothing in them is against it, answer unclear, not does-not-support. Under why, quote the words in the lines that decide your answer."
+ },
+ "interventions": {
+  "repeat": true,
+  "ablation": true,
+  "sham": {
+   "draws": 2
+  },
+  "inputInversion": {
+   "only after": "before"
+  }
+ },
+ "allowed": {
+  "ablation": [
+   "unclear",
+   "supports"
+  ],
+  "inputInversion": [
+   "supports"
+  ]
+ },
+ "expected": {
+  "claim": [
+   "does-not-support"
+  ]
+ },
+ "standing": {
+  "quorum": 3,
+  "agree": 2
+ },
+ "carriage": "listed",
+ "battery": {
+  "kind": "unified",
+  "model": "openrouter/openai/gpt-6-luna",
+  "reasoning": "none",
+  "output": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "type": "string",
+      "enum": [
+       "supports",
+       "does-not-support",
+       "unclear"
+      ]
+     },
+     "why": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "label",
+     "why"
+    ],
+    "additionalProperties": false
+   },
+   "label": "/label"
+  }
+ }
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "logs",
+  "frame": "examples/pypi-incident/frames-2-check/logs.json",
+  "ask": "Which label does the claim get under these rules? Quote the words in the lines that decide.",
+  "n": 5,
+  "label": true,
+  "rules": true
+ },
+ {
+  "id": "recovery-cut",
+  "frame": "examples/pypi-incident/frames-2-check/recovery-cut.json",
+  "ask": "Which label does the claim get under these rules? Quote the words in the lines that decide.",
+  "n": 5,
+  "label": true,
+  "rules": true
+ },
+ {
+  "id": "spike",
+  "frame": "examples/pypi-incident/frames-2-check/spike.json",
+  "ask": "Which label does the claim get under these rules? Quote the words in the lines that decide.",
+  "n": 5,
+  "label": true,
+  "rules": true
+ }
+]

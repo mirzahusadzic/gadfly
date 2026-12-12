@@ -1,0 +1,16 @@
+[
+ {
+  "id": "old",
+  "frame": "examples/pypi-incident/frames-4-check/cached-501-old.json",
+  "ask": "According to the lines alone, which request's bad response was cached and served to every later request for the same file? Quote the words that decide.",
+  "n": 10,
+  "rules": true
+ },
+ {
+  "id": "new",
+  "frame": "examples/pypi-incident/frames-4-check/cached-501-new.json",
+  "ask": "According to the lines alone, which request's bad response was cached and served to every later request for the same file? Quote the words that decide.",
+  "n": 10,
+  "rules": true
+ }
+]

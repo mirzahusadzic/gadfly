@@ -1,0 +1,121 @@
+{
+ "spike": {
+  "input_tokens": 3634,
+  "cached_tokens": 3631,
+  "output_tokens": 1078,
+  "reasoning_tokens": 1025,
+  "total_tokens": 4712
+ },
+ "fallback": {
+  "input_tokens": 3634,
+  "cached_tokens": 3631,
+  "output_tokens": 747,
+  "reasoning_tokens": 708,
+  "total_tokens": 4381
+ },
+ "recovery": {
+  "input_tokens": 3635,
+  "cached_tokens": 3632,
+  "output_tokens": 656,
+  "reasoning_tokens": 614,
+  "total_tokens": 4291
+ },
+ "old-bugs": {
+  "input_tokens": 3628,
+  "cached_tokens": 3625,
+  "output_tokens": 1136,
+  "reasoning_tokens": 1034,
+  "total_tokens": 4764
+ },
+ "noise": {
+  "input_tokens": 3637,
+  "cached_tokens": 3634,
+  "output_tokens": 1901,
+  "reasoning_tokens": 1833,
+  "total_tokens": 5538
+ },
+ "cached-501": {
+  "input_tokens": 3641,
+  "cached_tokens": 3638,
+  "output_tokens": 478,
+  "reasoning_tokens": 446,
+  "total_tokens": 4119
+ },
+ "logs": {
+  "input_tokens": 3643,
+  "cached_tokens": 3640,
+  "output_tokens": 2752,
+  "reasoning_tokens": 2675,
+  "total_tokens": 6395
+ },
+ "fix-237": {
+  "input_tokens": 3624,
+  "cached_tokens": 3621,
+  "output_tokens": 1527,
+  "reasoning_tokens": 1468,
+  "total_tokens": 5151
+ },
+ "metadata-501": {
+  "input_tokens": 3633,
+  "cached_tokens": 3630,
+  "output_tokens": 866,
+  "reasoning_tokens": 831,
+  "total_tokens": 4499
+ },
+ "patch-date": {
+  "input_tokens": 3623,
+  "cached_tokens": 3620,
+  "output_tokens": 734,
+  "reasoning_tokens": 697,
+  "total_tokens": 4357
+ },
+ "s3-flat": {
+  "input_tokens": 3642,
+  "cached_tokens": 3639,
+  "output_tokens": 882,
+  "reasoning_tokens": 839,
+  "total_tokens": 4524
+ },
+ "other-customers": {
+  "input_tokens": 3624,
+  "cached_tokens": 3621,
+  "output_tokens": 1232,
+  "reasoning_tokens": 1169,
+  "total_tokens": 4856
+ },
+ "h-conveyor": {
+  "input_tokens": 3623,
+  "cached_tokens": 3620,
+  "output_tokens": 736,
+  "reasoning_tokens": 694,
+  "total_tokens": 4359
+ },
+ "h-cost": {
+  "input_tokens": 3625,
+  "cached_tokens": 3622,
+  "output_tokens": 670,
+  "reasoning_tokens": 648,
+  "total_tokens": 4295
+ },
+ "h-same-class": {
+  "input_tokens": 3641,
+  "cached_tokens": 3638,
+  "output_tokens": 487,
+  "reasoning_tokens": 459,
+  "total_tokens": 4128
+ },
+ "h-rollback": {
+  "input_tokens": 3631,
+  "cached_tokens": 3628,
+  "output_tokens": 752,
+  "reasoning_tokens": 720,
+  "total_tokens": 4383
+ },
+ "h-rollback-2": {
+  "input_tokens": 3631,
+  "cached_tokens": 3628,
+  "output_tokens": 1080,
+  "reasoning_tokens": 1031,
+  "total_tokens": 4711
+ }
+}

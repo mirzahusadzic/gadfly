@@ -50,6 +50,16 @@ Your first frame is the first step.
 
 ---
 
+### A real case
+
+[PyPI's file hosting errors](pypi-incident.md) is no rung of the ladder: a real
+incident report, read by Luna at reasoning `none` through the unified model
+router, and taught round by round with `expected` and `gadfly ask`.
+[Its post-mortem](pypi-incident-postmortem.md) says what the teaching cost and
+what its teacher, an agent, got wrong.
+
+---
+
 ### How a step reads
 
 Each step shows four things, each printed from the files in `examples/` by

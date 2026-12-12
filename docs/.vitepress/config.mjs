@@ -63,6 +63,8 @@ const sidebar = [
       { text: 'Five dolls, one kid', link: '/examples/dolls' },
       { text: 'Run your own', link: '/examples/your-own' },
       { text: 'Payments demo', link: '/examples/payments-demo' },
+      { text: "PyPI's file hosting errors", link: '/examples/pypi-incident' },
+      { text: 'Its post-mortem', link: '/examples/pypi-incident-postmortem' },
     ],
   },
   {

@@ -1,0 +1,111 @@
+{
+ "spike": [
+  "t19-1",
+  "t20-1",
+  "t21-1",
+  "can-3",
+  "can-4",
+  "vol-5",
+  "vol-6"
+ ],
+ "fallback": [
+  "bg-6",
+  "bg-11",
+  "bg-12",
+  "t18-3",
+  "home-2",
+  "home-3",
+  "home-4",
+  "home-13",
+  "home-14"
+ ],
+ "recovery": [
+  "t19-1",
+  "t19-2",
+  "t20-1",
+  "t28-1",
+  "can-3",
+  "can-4",
+  "can-5"
+ ],
+ "old-bugs": [
+  "sum-5",
+  "sum-6",
+  "t18-3",
+  "t21-1",
+  "t28-2",
+  "home-1",
+  "home-13",
+  "home-14"
+ ],
+ "noise": [
+  "sum-5",
+  "sum-6",
+  "home-1",
+  "home-2",
+  "home-3",
+  "home-4",
+  "home-13",
+  "home-14",
+  "vol-4",
+  "vol-8"
+ ],
+ "cached-501": [
+  "t28-2",
+  "home-11",
+  "home-12"
+ ],
+ "logs": [
+  "sum-3",
+  "sum-4",
+  "sum-5",
+  "sum-6",
+  "bg-2",
+  "t15-1",
+  "t18-2",
+  "t19-1",
+  "can-3",
+  "can-4",
+  "home-1"
+ ],
+ "fix-237": [
+  "t18-3",
+  "t19-1",
+  "t19-2",
+  "t20-1",
+  "t28-1",
+  "can-3",
+  "can-4",
+  "home-2",
+  "home-3",
+  "home-4"
+ ],
+ "metadata-501": [
+  "t21-1",
+  "home-5",
+  "home-6",
+  "home-7",
+  "home-11",
+  "home-12"
+ ],
+ "patch-date": [
+  "sum-4",
+  "t20-1",
+  "t28-1",
+  "can-3",
+  "can-4"
+ ],
+ "s3-flat": [
+  "vol-1"
+ ],
+ "other-customers": [
+  "sum-4",
+  "t15-1",
+  "t19-1",
+  "t19-2",
+  "can-1",
+  "can-2",
+  "can-3",
+  "can-4"
+ ]
+}

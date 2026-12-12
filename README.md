@@ -28,6 +28,18 @@ access grant. For a score or a ranking, use an ordinary evaluation.
 
 ---
 
+### A real case
+
+A model read PyPI's own report on two weeks of download errors in
+August 2026, a report it had never seen: each round scored by an expected
+answer, each miss put into words by `gadfly ask`, until every claim read as
+expected. [The example](https://mirzahusadzic.github.io/gadfly/examples/pypi-incident)
+shows the rounds, and
+[its post-mortem](https://mirzahusadzic.github.io/gadfly/examples/pypi-incident-postmortem)
+what the teaching cost and what its teacher, an agent, got wrong.
+
+---
+
 <!-- start:verdicts -->
 ### What Gadfly says
 

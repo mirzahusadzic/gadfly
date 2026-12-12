@@ -1,0 +1,10 @@
+{
+ "battery": {
+  "kind": "unified",
+  "model": "openrouter/openai/gpt-6-luna",
+  "reasoning": "medium"
+ },
+ "instruction": "You are given lines, each after its id in brackets, then a claim about an incident, parted by a line of dashes. The lines are quoted from the incident's report. A reader will decide the claim from the lines you choose, and from no others. Choose every line the decision needs, whichever way it goes, going through these steps in order: what, the lines that say what the claim names happened; cause, the lines that say what produced it; time, the lines that place it among the other events, with their dates; against, any line that could show the claim false, or show that the report says something else. Leave out lines that concern only other parts of the incident. Do not decide the claim; answer with the ids.",
+ "answer": "a list of line ids, each one of the pool's",
+ "version": 1
+}

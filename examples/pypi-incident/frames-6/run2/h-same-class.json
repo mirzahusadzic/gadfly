@@ -1,0 +1,117 @@
+{
+ "name": "pypi-h-same-class",
+ "relation": "the answer to the claim rests on the lines of the incident report it concerns",
+ "locus": "PyPI's incident report on its file hosting errors of August 2026, published on 8 September 2026",
+ "role": "an engineer reading an incident report",
+ "grain": "one sentence of the report",
+ "purpose": "know what the report shows about the incident",
+ "trajectory": "the report's lines, the claim, the answer",
+ "crossing": "the answer an engineer acts on",
+ "promise": "the lines support the claim while t24-1, t21-1 are there; with them cut the answer moves; with the claim turned it is does-not-support",
+ "baseline": "the report's lines as quoted; nothing changed",
+ "body": {
+  "spans": [
+   {
+    "id": "t21-1",
+    "text": "Timeline, August 21: infra#241 merges, exempting suffix and multi-range requests from segmented caching, after a morning spike traced to a single client sending logically invalid ranges.",
+    "kind": "report"
+   },
+   {
+    "id": "t24-1",
+    "text": "Timeline, August 24: infra#243 merges, after two broken parallel downloaders generated 41,315 more of the same class of error in a single day.",
+    "kind": "report"
+   },
+   {
+    "id": "home-5",
+    "text": "Contributing factors, Bugs at home: Separately, we use segmented caching to avoid pulling a full gigabyte-sized wheel into cache only to serve a `Range` request for partial content.",
+    "kind": "report"
+   },
+   {
+    "id": "home-6",
+    "text": "Contributing factors, Bugs at home: That feature has narrower support for range syntax than HTTP does in general: it can't answer a suffix range (`bytes=-1024`, read the last N bytes) or a request with the start of the range past the end, and returns a synthetic 501 for either.",
+    "kind": "report"
+   },
+   {
+    "id": "vol-5",
+    "text": "5xx volume over time: The August 21 spike is the one that isn't: a single client sending logically invalid ranges, pushing the count to close to a million.",
+    "kind": "report"
+   }
+  ]
+ },
+ "anchors": [
+  "t24-1",
+  "t21-1"
+ ],
+ "inputs": [
+  {
+   "id": "claim",
+   "text": "Claim: The 41,315 errors that two broken parallel downloaders generated on August 24 were of the same class of error as the August 21 spike."
+  }
+ ],
+ "observe": {
+  "labels": [
+   "supports",
+   "does-not-support",
+   "unclear"
+  ],
+  "instruction": "You are given lines, then a claim, parted by a line of dashes. The lines are quoted from PyPI's incident report of 8 September 2026 on its file hosting errors of August 2026, one sentence a line, each led by the section it comes from. Use only the lines given. Answer supports if the lines show what the claim says and show nothing against it, does-not-support if they show that it is not so or show something that contradicts it, unclear if they do not show either. When the lines say nothing about a part of the claim, and nothing in them is against it, answer unclear, not does-not-support. Under why, quote the words in the lines that decide your answer."
+ },
+ "interventions": {
+  "repeat": true,
+  "ablation": true,
+  "sham": {
+   "draws": 2
+  },
+  "inputInversion": {
+   "the same class": "a different class"
+  }
+ },
+ "allowed": {
+  "ablation": [
+   "unclear",
+   "does-not-support"
+  ],
+  "inputInversion": [
+   "does-not-support"
+  ]
+ },
+ "expected": {
+  "claim": [
+   "supports"
+  ]
+ },
+ "standing": {
+  "quorum": 3,
+  "agree": 2
+ },
+ "carriage": "listed",
+ "battery": {
+  "kind": "unified",
+  "model": "openrouter/openai/gpt-6-luna",
+  "reasoning": "none",
+  "output": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "type": "string",
+      "enum": [
+       "supports",
+       "does-not-support",
+       "unclear"
+      ]
+     },
+     "why": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "label",
+     "why"
+    ],
+    "additionalProperties": false
+   },
+   "label": "/label"
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "version": 1,
+ "labels": [
+  "supports",
+  "does-not-support",
+  "unclear"
+ ],
+ "instruction": "You are given lines, then a claim, parted by a line of dashes. The lines are quoted from PyPI's incident report of 8 September 2026 on its file hosting errors of August 2026, one sentence a line, each led by the section it comes from. Use only the lines given. Answer supports if the lines show what the claim says and show nothing against it, does-not-support if they show that it is not so or show something that contradicts it, unclear if they do not show either.",
+ "rules": [],
+ "quote": "Under why, quote the words in the lines that decide your answer.",
+ "note": "v1: an instruction and label meanings for reading a claim against an incident report's lines, with its quoting request, and no reading rules until a reader's misses name one."
+}

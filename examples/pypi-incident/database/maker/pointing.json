@@ -1,0 +1,11 @@
+{
+ "battery": {
+  "kind": "unified",
+  "model": "openrouter/openai/gpt-6-luna",
+  "reasoning": "medium"
+ },
+ "instruction": "You are given lines, each after its id in brackets, then a claim about an incident, parted by a line of dashes. The lines are quoted from the incident's report. A reader will decide the claim from the lines you choose, and from no others. Choose every line the decision needs, whichever way it goes, going through these steps in order: what, the lines that say what the claim names happened; cause, the lines that say what produced it; time, the lines that place it among the other events, with their dates; against, any line that could show the claim false, or show that the report says something else. Then, for each line you chose, add the lines it leans on: where it points back with a word such as this, that, it or these, or a phrase such as this bug or that point, add the lines just before it in the same section that say what it points to, following each such word back until a line names the thing itself; and add the lines that explain how a cause it states works. Leave out lines that concern only other parts of the incident. Do not decide the claim; answer with the ids.",
+ "answer": "a list of line ids, each one of the pool's",
+ "version": 3,
+ "note": "v3 says where a referent is found (the lines just before, in the same section, followed back until a line names the thing), after v2's pointings left out noise's chain vol-8 to vol-5. v2 added the step for lines a chosen line leans on."
+}

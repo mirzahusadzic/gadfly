@@ -1,0 +1,14 @@
+{
+ "version": 2,
+ "added": [
+  {
+   "after": "home-11",
+   "span": {
+    "id": "home-11d",
+    "kind": "report",
+    "text": "Contributing factors, Bugs at home, diagram Before infra#245: Client: GET name.whl.metadata?token=x -> Fastly edge -> (exemption checked before URL is normalized) -> Segmented caching stays on -> B2 -> (501 for the 1MiB segment, cached at the edge) -> Every later request: 501"
+   }
+  }
+ ],
+ "note": "v2 adds the text of the report's diagram 'Before infra#245', after home-11, in the diagram's own words with its edges as arrows; round 3's cached-501 misses said the lines do not tie the cached response to a .metadata request."
+}

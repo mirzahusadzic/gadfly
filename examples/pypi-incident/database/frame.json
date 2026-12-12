@@ -1,0 +1,20 @@
+{
+ "relation": "the answer to the claim rests on the lines of the incident report it concerns",
+ "locus": "PyPI's incident report on its file hosting errors of August 2026, published on 8 September 2026",
+ "role": "an engineer reading an incident report",
+ "grain": "one sentence of the report",
+ "purpose": "know what the report shows about the incident",
+ "trajectory": "the report's lines, the claim, the answer",
+ "crossing": "the answer an engineer acts on",
+ "baseline": "the report's lines as quoted; nothing changed",
+ "standing": {
+  "quorum": 3,
+  "agree": 2
+ },
+ "carriage": "listed",
+ "battery": {
+  "kind": "unified",
+  "model": "openrouter/openai/gpt-6-luna",
+  "reasoning": "none"
+ }
+}

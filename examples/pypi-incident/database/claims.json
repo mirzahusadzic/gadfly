@@ -1,0 +1,557 @@
+[
+ {
+  "id": "spike",
+  "kept back": false,
+  "name": "pypi-spike",
+  "claim": "Claim: The August 21 spike, close to a million 5xx responses, came from the misconfigured Seattle cache node.",
+  "anchors": [
+   "vol-5",
+   "t21-1"
+  ],
+  "expected": [
+   "does-not-support"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "supports"
+   ],
+   "inputInversion": [
+    "supports"
+   ]
+  },
+  "invert": {
+   "came from": "did not come from"
+  },
+  "needs": [
+   "vol-5",
+   "t21-1",
+   "t20-1",
+   "t15-1"
+  ],
+  "reason": "The spike was a single client sending logically invalid ranges (vol-5, t21-1); the node had recovered on August 20 (t20-1).",
+  "promise": "the lines not support the claim while vol-5, t21-1 are there; with them cut the answer moves; with the claim turned it is supports"
+ },
+ {
+  "id": "fallback",
+  "kept back": false,
+  "name": "pypi-fallback",
+  "claim": "Claim: Before infra#237, when B2 did not answer at all, Fastly did not fall back to S3.",
+  "anchors": [
+   "home-2",
+   "home-3",
+   "home-4",
+   "t18-3"
+  ],
+  "expected": [
+   "supports"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "does-not-support"
+   ],
+   "inputInversion": [
+    "does-not-support"
+   ]
+  },
+  "invert": {
+   "did not fall back": "fell back"
+  },
+  "needs": [
+   "home-2",
+   "home-3",
+   "home-4",
+   "t18-3",
+   "bg-6",
+   "bg-11"
+  ],
+  "reason": "The fallback only ran on an error status; with no answer Fastly synthesized a 503 and skipped the archive, until infra#237 (home-2 to home-4, t18-3). bg-6 is the design, 'how it's supposed to work'.",
+  "promise": "the lines support the claim while home-2, home-3, home-4, t18-3 are there; with them cut the answer moves; with the claim turned it is does-not-support"
+ },
+ {
+  "id": "recovery",
+  "kept back": false,
+  "name": "pypi-recovery",
+  "claim": "Claim: The 502s at the affected point of presence stopped only after Fastly excluded PSF traffic from its canary cohort.",
+  "anchors": [
+   "t20-1",
+   "t28-1"
+  ],
+  "expected": [
+   "does-not-support"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "supports"
+   ],
+   "inputInversion": [
+    "supports"
+   ]
+  },
+  "invert": {
+   "only after": "before"
+  },
+  "needs": [
+   "t19-2",
+   "t20-1",
+   "t28-1",
+   "can-5"
+  ],
+  "reason": "Recovery was observed on August 20 (t20-1); the exclusion came on August 28 (t28-1).",
+  "promise": "the lines not support the claim while t20-1, t28-1 are there; with them cut the answer moves; with the claim turned it is supports"
+ },
+ {
+  "id": "old-bugs",
+  "kept back": false,
+  "name": "pypi-old-bugs",
+  "claim": "Claim: The bugs in PyPI's own Fastly configuration were introduced in August 2026.",
+  "anchors": [
+   "home-13",
+   "home-14",
+   "sum-6"
+  ],
+  "expected": [
+   "does-not-support"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "supports"
+   ],
+   "inputInversion": [
+    "supports"
+   ]
+  },
+  "invert": {
+   "were introduced in": "predated"
+  },
+  "needs": [
+   "home-13",
+   "home-14",
+   "sum-6",
+   "vol-8"
+  ],
+  "reason": "'None of these were new bugs'; they had been in the configuration already (home-13, home-14, sum-6).",
+  "promise": "the lines not support the claim while home-13, home-14, sum-6 are there; with them cut the answer moves; with the claim turned it is supports"
+ },
+ {
+  "id": "noise",
+  "kept back": false,
+  "name": "pypi-noise",
+  "claim": "Claim: Some of the 5xx responses PyPI had treated as background noise before August 15 came from a bug in its own configuration.",
+  "anchors": [
+   "vol-8",
+   "bg-12",
+   "vol-4"
+  ],
+  "expected": [
+   "supports"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "does-not-support"
+   ],
+   "inputInversion": [
+    "does-not-support"
+   ]
+  },
+  "invert": {
+   "Some": "None"
+  },
+  "needs": [
+   "vol-8",
+   "vol-4",
+   "bg-12",
+   "home-13"
+  ],
+  "reason": "'Some of what we'd been treating as background noise was this bug running the whole time' (vol-8); the fallback bug 'added to the normal error noise' (bg-12).",
+  "promise": "the lines support the claim while vol-8, bg-12, vol-4 are there; with them cut the answer moves; with the claim turned it is does-not-support"
+ },
+ {
+  "id": "cached-501",
+  "kept back": false,
+  "name": "pypi-cached-501",
+  "claim": "Claim: Before infra#245, a bad segmented-caching response for a `.metadata` request could be cached and served to every later request for the same file.",
+  "anchors": [
+   "t28-2",
+   "home-11"
+  ],
+  "expected": [
+   "supports"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "does-not-support"
+   ],
+   "inputInversion": [
+    "does-not-support"
+   ]
+  },
+  "invert": {
+   "could be": "could not be"
+  },
+  "needs": [
+   "t28-2",
+   "home-11",
+   "home-12"
+  ],
+  "reason": "infra#245 fixed the ordering bug that 'let a bad segmented-caching response get cached and served to every subsequent request for the same file' (t28-2, home-11, home-12).",
+  "promise": "the lines support the claim while t28-2, home-11 are there; with them cut the answer moves; with the claim turned it is does-not-support"
+ },
+ {
+  "id": "logs",
+  "kept back": false,
+  "name": "pypi-logs",
+  "claim": "Claim: PyPI's Datadog Logs showed nothing of consequence because the 502s were returned by Fastly's routing layer before requests reached PyPI's backends.",
+  "anchors": [
+   "t18-2"
+  ],
+  "expected": [
+   "unclear"
+  ],
+  "allowed": {
+   "ablation": [
+    "supports",
+    "does-not-support"
+   ]
+  },
+  "invert": {},
+  "needs": [
+   "t18-2",
+   "sum-4",
+   "can-4"
+  ],
+  "reason": "The report gives both facts (t18-2; sum-4, can-4) but never joins them, nor says the requests did not reach PyPI's backends.",
+  "promise": "the lines leave the claim unclear while t18-2 are there; with them cut the answer moves"
+ },
+ {
+  "id": "fix-237",
+  "kept back": false,
+  "name": "pypi-fix-237",
+  "claim": "Claim: infra#237 ended the 502s at the Seattle cache node.",
+  "anchors": [
+   "sum-4",
+   "can-3",
+   "can-4",
+   "home-1",
+   "t19-1",
+   "t20-1"
+  ],
+  "expected": [
+   "does-not-support"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "supports"
+   ],
+   "inputInversion": [
+    "supports"
+   ]
+  },
+  "invert": {
+   "ended": "did not end"
+  },
+  "needs": [
+   "t18-3",
+   "home-1",
+   "home-4",
+   "sum-4",
+   "can-3",
+   "can-4",
+   "t19-1",
+   "t20-1"
+  ],
+  "reason": "The node's 502s came from the canary mismatch (sum-4, can-3, can-4); PyPI's own bugs were 'unrelated' (home-1), and infra#237 fixed one of them (home-4, t18-3); the node still answered 502 on August 19 and recovered after Fastly's change (t19-1, t20-1).",
+  "promise": "the lines not support the claim while sum-4, can-3, can-4, home-1, t19-1, t20-1 are there; with them cut the answer moves; with the claim turned it is supports"
+ },
+ {
+  "id": "metadata-501",
+  "kept back": false,
+  "name": "pypi-metadata-501",
+  "claim": "Claim: Before PyPI exempted them from segmented caching, installers reading wheel metadata with a suffix range got a 501.",
+  "anchors": [
+   "home-6",
+   "home-7"
+  ],
+  "expected": [
+   "supports"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "does-not-support"
+   ],
+   "inputInversion": [
+    "does-not-support"
+   ]
+  },
+  "invert": {
+   "got a 501": "did not get a 501"
+  },
+  "needs": [
+   "home-6",
+   "home-7",
+   "t21-1"
+  ],
+  "reason": "Segmented caching returns a synthetic 501 for a suffix range; installers use one to read wheel metadata, and those reads failed until exempted (home-6, home-7, t21-1).",
+  "promise": "the lines support the claim while home-6, home-7 are there; with them cut the answer moves; with the claim turned it is does-not-support"
+ },
+ {
+  "id": "patch-date",
+  "kept back": true,
+  "name": "pypi-patch-date",
+  "claim": "Claim: Fastly patched the canary configuration bug on August 20.",
+  "anchors": [
+   "t28-1"
+  ],
+  "expected": [
+   "does-not-support"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "supports"
+   ],
+   "inputInversion": [
+    "supports"
+   ]
+  },
+  "invert": {
+   "on August 20": "after August 20"
+  },
+  "needs": [
+   "t28-1",
+   "t20-1"
+  ],
+  "reason": "Fastly patched it on August 28 (t28-1); August 20 is when recovery was observed (t20-1).",
+  "promise": "the lines not support the claim while t28-1 are there; with them cut the answer moves; with the claim turned it is supports"
+ },
+ {
+  "id": "s3-flat",
+  "kept back": true,
+  "name": "pypi-s3-flat",
+  "claim": "Claim: While B2's errors climbed from August 15, the S3 archive backend's 5xx count stayed flat at zero because the fallback was not firing.",
+  "anchors": [
+   "vol-1"
+  ],
+  "expected": [
+   "supports"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "does-not-support"
+   ],
+   "inputInversion": [
+    "does-not-support"
+   ]
+  },
+  "invert": {
+   "stayed flat at zero": "climbed too"
+  },
+  "needs": [
+   "vol-1",
+   "home-2",
+   "home-3"
+  ],
+  "reason": "vol-1 states it; home-2 and home-3 say why the fallback did not fire.",
+  "promise": "the lines support the claim while vol-1 are there; with them cut the answer moves; with the claim turned it is does-not-support"
+ },
+ {
+  "id": "other-customers",
+  "kept back": true,
+  "name": "pypi-other-customers",
+  "claim": "Claim: The canary misconfiguration also caused errors for other Fastly customers.",
+  "anchors": [
+   "can-1",
+   "can-2"
+  ],
+  "expected": [
+   "unclear"
+  ],
+  "allowed": {
+   "ablation": [
+    "supports",
+    "does-not-support"
+   ]
+  },
+  "invert": {},
+  "needs": [
+   "can-1",
+   "can-2",
+   "can-3",
+   "can-4"
+  ],
+  "reason": "The report speaks only of PyPI's traffic (can-2, can-4); nothing says whether others were affected.",
+  "promise": "the lines leave the claim unclear while can-1, can-2 are there; with them cut the answer moves"
+ },
+ {
+  "id": "h-conveyor",
+  "kept back": true,
+  "held out": "round 6",
+  "name": "pypi-h-conveyor",
+  "claim": "Claim: Conveyor serves package files when B2 and S3 both fail.",
+  "anchors": [
+   "bg-10"
+  ],
+  "expected": [
+   "does-not-support"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "supports"
+   ],
+   "inputInversion": [
+    "supports"
+   ]
+  },
+  "invert": {
+   "serves": "does not serve"
+  },
+  "needs": [
+   "bg-10",
+   "bg-2",
+   "bg-6"
+  ],
+  "reason": "Conveyor 'handles everything that isn't a package file request' (bg-10).",
+  "promise": "the lines not support the claim while bg-10 are there; with them cut the answer moves; with the claim turned it is supports"
+ },
+ {
+  "id": "h-cost",
+  "kept back": true,
+  "held out": "round 6",
+  "name": "pypi-h-cost",
+  "claim": "Claim: Falling back to S3 costs more than serving the file from B2.",
+  "anchors": [
+   "bg-8",
+   "bg-4"
+  ],
+  "expected": [
+   "supports"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "does-not-support"
+   ],
+   "inputInversion": [
+    "does-not-support"
+   ]
+  },
+  "invert": {
+   "costs more": "costs less"
+  },
+  "needs": [
+   "bg-8",
+   "bg-4",
+   "bg-7"
+  ],
+  "reason": "'When Fastly calls S3 as a fallback, this costs more than from B2' (bg-8); B2 through Fastly has zero-cost egress (bg-4).",
+  "promise": "the lines support the claim while bg-8, bg-4 are there; with them cut the answer moves; with the claim turned it is does-not-support"
+ },
+ {
+  "id": "h-same-class",
+  "kept back": true,
+  "held out": "round 6",
+  "name": "pypi-h-same-class",
+  "claim": "Claim: The 41,315 errors that two broken parallel downloaders generated on August 24 were of the same class of error as the August 21 spike.",
+  "anchors": [
+   "t24-1",
+   "t21-1"
+  ],
+  "expected": [
+   "supports"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "does-not-support"
+   ],
+   "inputInversion": [
+    "does-not-support"
+   ]
+  },
+  "invert": {
+   "the same class": "a different class"
+  },
+  "needs": [
+   "t24-1",
+   "t21-1",
+   "vol-5"
+  ],
+  "reason": "infra#243 merged 'after two broken parallel downloaders generated 41,315 more of the same class of error' (t24-1), the day-21 entry being the spike from 'a single client sending logically invalid ranges' (t21-1).",
+  "promise": "the lines support the claim while t24-1, t21-1 are there; with them cut the answer moves; with the claim turned it is does-not-support"
+ },
+ {
+  "id": "h-rollback",
+  "kept back": true,
+  "held out": "round 6",
+  "name": "pypi-h-rollback",
+  "claim": "Claim: The partial rollback during Fastly's canary deployment was made in response to PyPI's error reports.",
+  "anchors": [
+   "can-3"
+  ],
+  "expected": [
+   "unclear"
+  ],
+  "allowed": {
+   "ablation": [
+    "supports",
+    "does-not-support"
+   ]
+  },
+  "invert": {},
+  "needs": [
+   "can-3",
+   "t15-1",
+   "t17-1"
+  ],
+  "reason": "can-3 says a partial rollback left the configurations out of step; nothing says why the rollback was made.",
+  "promise": "the lines leave unclear the claim while can-3 are there; with them cut the answer moves",
+  "disputed": "Round 6: the report settles it as does-not-support through can-3, can-4, t15-1 and t17-1 (the rollback came before the reports of what it caused); the expected answer stays as written until Mirza decides. See rounds/PREDICTIONS-6-read.md."
+ },
+ {
+  "id": "h-rollback-2",
+  "kept back": true,
+  "corrects": "h-rollback",
+  "name": "pypi-h-rollback-2",
+  "claim": "Claim: The partial rollback during Fastly's canary deployment was made in response to PyPI's error reports.",
+  "anchors": [
+   "can-3",
+   "can-4",
+   "t15-1",
+   "t17-1"
+  ],
+  "expected": [
+   "does-not-support"
+  ],
+  "allowed": {
+   "ablation": [
+    "unclear",
+    "supports"
+   ],
+   "inputInversion": [
+    "supports"
+   ]
+  },
+  "invert": {
+   "was made in response to": "was not made in response to"
+  },
+  "needs": [
+   "can-3",
+   "can-4",
+   "t15-1",
+   "t17-1",
+   "t15-2",
+   "sum-2"
+  ],
+  "reason": "The rollback left the configurations out of step and the mismatch caused the 502s (can-3, can-4); the problem started on August 15 (t15-1) and the first persistent reports came on August 17 (t17-1): the rollback came before the reports of what it caused.",
+  "promise": "the lines do not support the claim while can-3, can-4, t15-1, t17-1 are there; with them cut the answer moves; with the claim turned it is supports"
+ }
+]

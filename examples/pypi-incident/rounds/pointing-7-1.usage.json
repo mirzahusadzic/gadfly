@@ -1,0 +1,137 @@
+{
+ "spike": {
+  "input_tokens": 3634,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3631,
+  "output_tokens": 1343,
+  "reasoning_tokens": 1280,
+  "total_tokens": 4977
+ },
+ "fallback": {
+  "input_tokens": 3634,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3631,
+  "output_tokens": 1312,
+  "reasoning_tokens": 1277,
+  "total_tokens": 4946
+ },
+ "recovery": {
+  "input_tokens": 3635,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3632,
+  "output_tokens": 1316,
+  "reasoning_tokens": 1253,
+  "total_tokens": 4951
+ },
+ "old-bugs": {
+  "input_tokens": 3628,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3625,
+  "output_tokens": 2598,
+  "reasoning_tokens": 2484,
+  "total_tokens": 6226
+ },
+ "noise": {
+  "input_tokens": 3637,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3634,
+  "output_tokens": 2146,
+  "reasoning_tokens": 2070,
+  "total_tokens": 5783
+ },
+ "cached-501": {
+  "input_tokens": 3641,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3638,
+  "output_tokens": 892,
+  "reasoning_tokens": 856,
+  "total_tokens": 4533
+ },
+ "logs": {
+  "input_tokens": 3643,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3640,
+  "output_tokens": 1624,
+  "reasoning_tokens": 1552,
+  "total_tokens": 5267
+ },
+ "fix-237": {
+  "input_tokens": 3624,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3621,
+  "output_tokens": 1174,
+  "reasoning_tokens": 1114,
+  "total_tokens": 4798
+ },
+ "metadata-501": {
+  "input_tokens": 3633,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3630,
+  "output_tokens": 878,
+  "reasoning_tokens": 847,
+  "total_tokens": 4511
+ },
+ "patch-date": {
+  "input_tokens": 3623,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3620,
+  "output_tokens": 573,
+  "reasoning_tokens": 541,
+  "total_tokens": 4196
+ },
+ "s3-flat": {
+  "input_tokens": 3642,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3639,
+  "output_tokens": 717,
+  "reasoning_tokens": 669,
+  "total_tokens": 4359
+ },
+ "other-customers": {
+  "input_tokens": 3624,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3621,
+  "output_tokens": 934,
+  "reasoning_tokens": 867,
+  "total_tokens": 4558
+ },
+ "h-conveyor": {
+  "input_tokens": 3623,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3620,
+  "output_tokens": 796,
+  "reasoning_tokens": 758,
+  "total_tokens": 4419
+ },
+ "h-cost": {
+  "input_tokens": 3625,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3622,
+  "output_tokens": 628,
+  "reasoning_tokens": 598,
+  "total_tokens": 4253
+ },
+ "h-same-class": {
+  "input_tokens": 3641,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3638,
+  "output_tokens": 449,
+  "reasoning_tokens": 421,
+  "total_tokens": 4090
+ },
+ "h-rollback": {
+  "input_tokens": 3631,
+  "cached_tokens": 0,
+  "cache_write_tokens": 3628,
+  "output_tokens": 1148,
+  "reasoning_tokens": 1098,
+  "total_tokens": 4779
+ },
+ "h-rollback-2": {
+  "input_tokens": 3631,
+  "cached_tokens": 3628,
+  "output_tokens": 916,
+  "reasoning_tokens": 865,
+  "total_tokens": 4547
+ }
+}
