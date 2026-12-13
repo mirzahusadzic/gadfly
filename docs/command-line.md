@@ -248,12 +248,22 @@ The question offers no choice between answers. It asks which words in the lines
 decide the label the baseline read, and what the lines would need where they do
 not settle it; an answer is a hint for the next frame, never evidence. A
 baseline whose calls read two labels or more is asked a second question, and one
-that read no label is not asked. It asks
-through the unified router, so it serves a frame whose battery is `unified`;
-for another kind, give `midwife.ask.ask` a maker in Python.
+that read no label is not asked.
+
+It asks through the unified router for a frame whose battery is `unified`. For
+another kind, or another maker, `--maker module:Class` names a class with
+`make(line, text, max_output_tokens)`, as `run --battery` names a battery. Its
+module is imported from the current folder, so it runs local code: name only a
+class you trust, never one a frame or a file of answers names.
+
+```bash
+uv run gadfly ask frame.json records.jsonl --calls auto \
+  --maker midwife.batteries.egemma:EGemmaMaker --out answers.jsonl
+```
 
 | Flag | Value | Effect |
 | --- | --- | --- |
+| `--maker` | `module:Class`, none by default | The maker to ask through, made with no arguments. Without it a unified frame is asked through the router and any other kind is refused. |
 | `--out`, also `-o` or `--output` | a new file or `-`, required | Where the answers go, one JSON line each, with the input, the label read, the labels expected, the question and the answer or an opening. |
 | `--calls` | a whole number or `auto`, required | The most calls to make; `auto` allows one for each miss. A budget short of every miss is refused before any call. |
 | `--output-tokens` | a whole number, 512 by default | Each answer's cap, a thinking model's thought included. |

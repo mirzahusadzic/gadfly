@@ -2797,6 +2797,15 @@ An instance of the battery class `module:Class`.
 load_battery(spec)
 ```
 
+#### load_maker
+
+An instance of the maker class `module:Class`, a class with
+`make(line, text, max_output_tokens)`, as a crossing's maker has.
+
+```python
+load_maker(spec)
+```
+
 #### read_text
 
 A file's text, or standard input's for `-`; text that is not UTF-8

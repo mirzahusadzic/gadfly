@@ -125,15 +125,39 @@ def _once(path: str, text: str) -> None:
             )
 
 
+# what --battery and --maker each load: an example of the flag's value, and
+# what the class must have, said when it has not
+_LOADED = {
+    "battery": ("midwife.batteries.egemma:EGemma", "a battery has a name, check() and observe()"),
+    "maker": (
+        "midwife.batteries.crossing:UnifiedMaker",
+        "a maker has make(line, text, max_output_tokens)",
+    ),
+}
+
+
 def load_battery(spec: str):
     """An instance of the battery class `module:Class`."""
+    return _load(spec, "battery")
+
+
+def load_maker(spec: str):
+    """An instance of the maker class `module:Class`, a class with
+    `make(line, text, max_output_tokens)`, as a crossing's maker has."""
+    return _load(spec, "maker")
+
+
+def _load(spec: str, noun: str):
+    # the class --battery or --maker names, made with no arguments, from the
+    # current directory as `python -m` would: local code, run as it loads
+    example, has = _LOADED[noun]
     module_name, sep, attribute = spec.partition(":")
     if not sep or not module_name or not attribute:
-        raise UsageError("--battery is module:Class (for example midwife.batteries.egemma:EGemma)")
+        raise UsageError(f"--{noun} is module:Class (for example {example})")
     if module_name.startswith("."):  # import_module raises TypeError on it, not ImportError
         raise BatteryError(
             f"module {module_name!r} could not be imported",
-            "--battery names a module in full, not relative to another",
+            f"--{noun} names a module in full, not relative to another",
         )
     if os.getcwd() not in sys.path:  # as `python -m` would: your module, from here
         sys.path.insert(0, os.getcwd())
@@ -145,18 +169,18 @@ def load_battery(spec: str):
         ) from None
     except ValueError as error:  # a battery refuses with a ValueError, as in check
         raise BatteryError(
-            f"battery {spec!r} could not be made", f"it said {str(error)!r}"
+            f"{noun} {spec!r} could not be made", f"it said {str(error)!r}"
         ) from error
     target = getattr(module, attribute, None)
     if target is None:
         raise BatteryError(f"module {module_name!r} has no {attribute!r}")
     try:
-        battery = target() if isinstance(target, type) else target
+        made = target() if isinstance(target, type) else target
     except GadflyError as error:
         if module_name.startswith("midwife."):
             raise  # a shipped battery's refusal, in Gadfly's own words
         raise BatteryError(
-            f"battery {spec!r} could not be made", f"it said {str(error)!r}"
+            f"{noun} {spec!r} could not be made", f"it said {str(error)!r}"
         ) from None
     except (
         TypeError,
@@ -164,13 +188,12 @@ def load_battery(spec: str):
         ImportError,
     ) as error:  # it needs arguments, refuses, or lacks a module
         raise BatteryError(
-            f"battery {spec!r} could not be made", f"it said {str(error)!r}"
+            f"{noun} {spec!r} could not be made", f"it said {str(error)!r}"
         ) from None
-    if not isinstance(battery, Battery):
-        raise BatteryError(
-            f"{spec!r} is not a battery", "a battery has a name, check() and observe()"
-        )
-    return battery
+    fits = isinstance(made, Battery) if noun == "battery" else callable(getattr(made, "make", None))
+    if not fits:
+        raise BatteryError(f"{spec!r} is not a {noun}", has)
+    return made
 
 
 def read_text(path: str, refusal: type[GadflyError]) -> str:
@@ -722,6 +745,7 @@ def command_ask(args) -> int:
     frame = load_frame(args.frame)
     records = load_records(args.records)
     withhold = _withhold(args)
+    maker = load_maker(args.maker) if args.maker else None  # None: the router's, for unified
     if args.calls == "auto":  # one call for each miss; a budget allows one at least
         args.calls = max(1, len(_misses(frame, records)))
     out = Path(args.out)
@@ -751,6 +775,7 @@ def command_ask(args) -> int:
                 frame,
                 records,
                 Budget(args.calls, args.output_tokens, args.token_budget),
+                maker=maker,
                 withhold=withhold,
                 on_answer=keep,
                 on_start=start,
@@ -1575,9 +1600,12 @@ def parser() -> argparse.ArgumentParser:
 
     asked = command(
         "ask",
-        help="ask the reader about each input that missed its expected answer (unified frames)",
+        help="ask the reader about each input that missed its expected answer",
     )
     asked.add_argument("frame", help="the frame the records were made under, or - for stdin")
+    asked.add_argument(
+        "--maker", help="module:Class to ask through, local code; unified frames need none"
+    )
     asked.add_argument("records", help="the records, a JSON Lines file, or - for stdin")
     asked.add_argument(
         "--out", "-o", "--output", required=True, help="a new JSON Lines file, or - for stdout"

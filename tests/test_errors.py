@@ -149,6 +149,7 @@ UNQUOTED = {
     "many", "often", "made", "result.planned", "len(result.records)",
     "', '.join(EFFORTS)", "', '.join(wrong)", "max_output_tokens", "ANSWER_TOKENS", "MAX_ENDPOINTS",
     "side", "most", "declared", "each", "args.calls", "len(a)", "len(b)", "first.kind", "places",
+    "noun", "example",
 }  # fmt: skip
 
 

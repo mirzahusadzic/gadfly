@@ -760,3 +760,92 @@ def test_another_codes_warning_is_shown_as_python_shows_it(unified, monkeypatch)
             main(["ask", str(frame), str(records), "--out", str(tmp / "a.jsonl"), "--calls", "1"])
             == 0
         )
+
+
+# a maker named on the command line, as `run --battery` names a battery
+
+
+@pytest.fixture
+def other_kind(raw, tmp_path):
+    # a frame whose battery the router cannot ask, and its records
+    frame = framed(raw, {"x1": ["grant"]})
+    other = parse({**frame.raw, "battery": {"kind": "rule-reader"}})
+    path = tmp_path / "other.json"
+    path.write_text(json.dumps(other.raw), encoding="utf-8")
+    records = tmp_path / "other.jsonl"
+    relabelled = [{**r, "frame": other.hash, "battery": "rule-reader"} for r in records_of(frame)]
+    records.write_text("".join(json.dumps(r) + "\n" for r in relabelled), encoding="utf-8")
+    return path, records, tmp_path
+
+
+def test_ask_maker_flag_loads_a_maker_for_a_kind_the_router_cannot_ask(
+    other_kind, monkeypatch, capsys
+):
+    monkeypatch.setattr(crossing, "UnifiedMaker", Maker)  # the class the name finds
+    frame, records, tmp = other_kind
+    argv = ["ask", str(frame), str(records), "--out", "-", "--calls", "1"]
+    assert main([*argv, "--maker", "midwife.batteries.crossing:UnifiedMaker"]) == 0
+    assert json.loads(capsys.readouterr().out)["answer"].startswith("The words")
+
+
+def test_ask_maker_flag_loads_egemmas_maker_and_never_the_routers(unified, monkeypatch, capsys):
+    from midwife.batteries import egemma
+
+    def router(*args, **kwargs):
+        raise AssertionError("the router's maker was made")
+
+    monkeypatch.setattr(crossing, "UnifiedMaker", router)
+    monkeypatch.setattr(egemma, "EGemmaMaker", Maker)
+    frame, records, _ = unified
+    argv = ["ask", str(frame), str(records), "--out", "-", "--calls", "1"]
+    assert main([*argv, "--maker", "midwife.batteries.egemma:EGemmaMaker"]) == 0
+    assert json.loads(capsys.readouterr().out)["answer"].startswith("The words")
+
+
+def test_ask_maker_flag_refuses_a_class_without_make_before_any_call(unified, capsys):
+    frame, records, tmp = unified
+    out = tmp / "answers.jsonl"
+    argv = ["ask", str(frame), str(records), "--out", str(out), "--calls", "1"]
+    assert main([*argv, "--maker", "midwife.batteries.unified:Unified"]) == 6
+    err = capsys.readouterr().err
+    assert "BatteryError: 'midwife.batteries.unified:Unified' is not a maker" in err
+    assert "a maker has make(line, text, max_output_tokens)" in err and not out.exists()
+
+
+def test_ask_maker_flag_refuses_a_name_that_is_not_module_and_class(unified, capsys):
+    frame, records, tmp = unified
+    argv = ["ask", str(frame), str(records), "--out", str(tmp / "a.jsonl"), "--calls", "1"]
+    assert main([*argv, "--maker", "UnifiedMaker"]) == 2
+    assert "--maker is module:Class (for example" in capsys.readouterr().err
+    assert main([*argv, "--maker", ".crossing:UnifiedMaker"]) == 6
+    assert "--maker names a module in full" in capsys.readouterr().err
+
+
+def test_ask_maker_flag_named_where_ask_needs_one(other_kind, capsys):
+    frame, records, tmp = other_kind
+    argv = ["ask", str(frame), str(records), "--out", str(tmp / "a.jsonl"), "--calls", "1"]
+    assert main(argv) == 6
+    err = capsys.readouterr().err
+    assert "battery kind 'rule-reader' cannot be asked" in err
+    assert "name a maker with --maker" in err
+
+
+def test_egemmas_maker_takes_the_line_ask_sends_an_egemma_frame(raw, monkeypatch):
+    # the docs' example: an egemma frame's line, less output and with the
+    # question's instruction, is one eGemma's maker serves; only the call is faked
+    from midwife.batteries import egemma
+
+    monkeypatch.setattr(egemma, "_key", lambda: "key")
+    monkeypatch.setattr(egemma.EGemma, "read_budget", lambda self: None)
+
+    class Local(egemma.EGemmaMaker):
+        def make(self, line, text, max_output_tokens):
+            self.line = line
+            return Made("The words decide it.", raw="{}", usage={"output_tokens": 5}, served="x")
+
+    frame = framed(raw, {"x1": ["grant"]})
+    other = parse({**frame.raw, "battery": {"kind": "egemma", "reasoning": False}})
+    records = [{**r, "frame": other.hash, "battery": "egemma"} for r in records_of(frame)]
+    maker = Local()
+    assert asked(other, records, maker).answers[0].answer == "The words decide it."
+    assert set(maker.line) <= egemma.MAKER_KEYS and maker.line["instruction"]

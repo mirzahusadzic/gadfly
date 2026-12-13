@@ -286,7 +286,7 @@ def _chosen(frame: Frame, maker: Any) -> Any:
         raise BatteryError(
             f"battery kind {frame.battery.get('kind')!r} cannot be asked",
             "ask makes its calls through the unified router for a unified frame; "
-            "for another kind, give midwife.ask.ask a maker in Python",
+            "for another kind, name a maker with --maker, or pass maker= in Python",
         )
     return UnifiedMaker()
 

@@ -10,6 +10,14 @@ and until then uv answers that it does not exist. Wait a few minutes, then
 
 ---
 
+### To 0.19.0, not yet released
+
+No verdict, frame or record changes. `gadfly ask --maker module:Class` asks through a maker named on the command line, as `run --battery` names a battery: any class with `make(line, text, max_output_tokens)`, Gadfly's own `UnifiedMaker` and `EGemmaMaker` included, so the command now asks any frame kind that Python's `ask(maker=...)` could. Its module is imported from the current folder, local code, so name only a class you trust; the command line page shows it under ask.
+
+- **A note reworded.** Asking a frame whose battery is not `unified` with no maker still refuses with `battery kind '...' cannot be asked`, and its note now names `--maker`. A caller that matched the old note's words should match the message instead.
+
+---
+
 ### To 0.18.0
 
 No verdict or category changes, and every frame keeps its hash and its reading. A frame may now say under `expected` which labels each input's baseline may read; `report`, `firm` and `portfolio` then say whether it did, counting `read as expected: 1 of 1 inputs with an expected answer`, and each finding and overall verdict carries `expected` in `--json`, as does `firm --json` at its top ([an expected answer](reading-a-verdict.md#an-expected-answer)). A frame or a report without the key reads exactly as before.
