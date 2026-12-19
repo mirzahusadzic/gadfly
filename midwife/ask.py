@@ -328,7 +328,7 @@ def _refuse_sent(
                 raise error
 
 
-def _prepared(maker: Any, line: dict[str, Any], cap: int) -> None:
+def _prepared(maker: Any, line: dict[str, Any], cap: int, what: str = "this frame") -> None:
     # the maker's own check of the line, then of the cap, before any call; a
     # maker's refusal of either is a BatteryError, as a battery's is
     from .batteries.unified import over_cap
@@ -347,7 +347,7 @@ def _prepared(maker: Any, line: dict[str, Any], cap: int) -> None:
         except ValueError as error:  # a maker refuses with a ValueError, as a battery does
             name = getattr(maker, "name", type(maker).__name__)
             raise BatteryError(
-                f"maker {name!r} cannot ask about this frame", f"it said {str(error)!r}"
+                f"maker {name!r} cannot ask about {what}", f"it said {str(error)!r}"
             ) from None
 
 
@@ -367,14 +367,18 @@ def _sound(usage: Any) -> dict[str, int]:
     }
 
 
-def _made(maker: Any, line: dict[str, Any], text: str, cap: int) -> dict[str, Any]:
+def _made(
+    maker: Any, line: dict[str, Any], text: str, cap: int, schema: dict | None = None
+) -> dict[str, Any]:
     # one call: what was made, or an opening that says why nothing was; a
     # maker that fails or returns what it should not is an opening, never an
     # answer, as run keeps a battery's; its sound counts are kept either way
     from .batteries.crossing import Made
 
     try:
-        made = maker.make(line, text, cap)
+        made = (
+            maker.make(line, text, cap) if schema is None else maker.answer(line, text, schema, cap)
+        )
         usage = _sound(getattr(made, "usage", None))
         if not isinstance(made, Made):
             return {

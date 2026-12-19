@@ -47,6 +47,30 @@ When Gadfly prints what to do, it opens the second column.
 | `UsageError: - reads standard input, which is a terminal` | `pipe the file in, or name it`. |
 | `UsageError: standard input is read once` | `name - for one file at most`. |
 | `UsageError: --json and --out - both print to standard output` | `choose a file for --out`. |
+| `UsageError: file 'question.json' names key 'run' twice` | `name each key once; only the last was read`. `answer` reads a question whole, and a plain read would keep the last of the two. |
+| `UsageError: a question is a JSON object` | `write an object holding maker, prompt and schema`. |
+| `UsageError: a question holds no 'note'` | `a question holds maker, prompt and schema, and may hold run`. Take the key out. |
+| `UsageError: the question leaves out 'schema'` | The same: name the maker line, the prompt and the schema. |
+| `UsageError: the question's maker is a battery line with its kind` | `write the line as an object naming its kind, model and instruction`. |
+| `UsageError: the question's prompt is text` | `write what the model reads`. A blank prompt asks nothing. |
+| `UsageError: the question's run is a whole number from 0` | `0 is its first asking, 1 the same question asked again, and on`. A run is part of the digest, so each run is kept apart. |
+| `UsageError: the question's schema uses 'pattern' at '/name', which answer does not check` | `answer checks type, properties, required, additionalProperties false, enum, items, minItems, maxItems, uniqueItems and anyOf; take the rest out`. Gadfly holds the answer to the schema itself, and refuses a keyword it would have to guess at. |
+| `UsageError: the question's schema does not describe an object at its root` | `a structured answer is an object; write "type" "object" there`. |
+| `UsageError: the question's schema at '/tasks/*' is not an object` | A schema, or an item's, is an object of keywords. `/*` names any item of a list. |
+| `UsageError: the question's schema gives no type or enum at '/x'` | `say what the answer holds there`. Every place in the schema names a type, an enum or `anyOf`. |
+| `UsageError: the question's schema gives type at '/x' as other than the types answer checks` | `write object, array, string, integer, boolean or null, or a list of them once each`. |
+| `UsageError: the question's schema gives enum at '/x' as other than distinct values` | `list one value or more, each a string, a whole number, true, false or null, once`. |
+| `UsageError: the question's schema gives anyOf at '/x' as other than choices alone` | `list one schema or more under anyOf, with nothing beside it, below the root`. |
+| `UsageError: the question's schema gives 'items' at '/x', where no 'array' is` | `add 'array' to its type, or take 'items' out`. The same for an object's keywords where no object is allowed. |
+| `UsageError: the question's schema gives properties at '/' as other than an object` | Name each property with its schema. |
+| `UsageError: the question's schema gives required at '/' as other than property names` | `list each required property once, by a name under properties`. |
+| `UsageError: the question's schema gives additionalProperties at '/' as other than false` | `answer checks additionalProperties false alone; write false, or take it out`. Left out, an object may hold more than its properties. |
+| `UsageError: the question's schema gives 'minItems' at '/x' as other than a count` | Give a whole number from 0, as for `maxItems`. |
+| `UsageError: the question's schema gives minItems above maxItems at '/x'` | No list could fit; lower `minItems` or raise `maxItems`. |
+| `UsageError: the question's schema gives uniqueItems at '/x' as other than true or false` | Write `true` or `false`. |
+| `UsageError: the question's schema gives 'title' at '/' as other than text` | `description` and `title` are notes, read as text and never checked. |
+| `UsageError: the question's schema nests deeper than 32 at '/a/b'` | `an answer that deep is no answer to check`. |
+| `UsageError: the question would send withheld text, a name, in the prompt` | `no call may carry it; take the text out of the question`, or, from the set's training part, `its maker may train on what it reads; ask through one that keeps no data, or take the text out of the question`. The maker line, the prompt and the schema are each read, and nothing was spent. |
 | `UsageError: frame 'refund' names no expected answer` | `ask asks about the inputs whose baseline missed theirs; name them under expected in a new frame, and run it`. `ask` picks what to ask by the labels the frame names under `expected`, so it has nothing to pick from. |
 | `UsageError: asking needs 2 calls and the budget allows 1` | `allow one call for each input that missed its expected answer, or --calls auto`. Nothing was spent and no file made. |
 | `UsageError: the token budget (0) is spent` | `--token-budget must cover one call's --output-tokens`. Nothing was spent and no file made. |
@@ -148,6 +172,10 @@ read from them.
 | `RecordsError: a record's usage counts are not whole numbers` | A run keeps usage as whole counts by name, so something else wrote this record. |
 | `RecordsError: a record's served is not a str` | The same for what the battery said it served. |
 | `RecordsError: file 'records.jsonl' is not UTF-8 text` | The file was written by another tool or edited in another encoding. Save it as UTF-8. |
+| `RecordsError: record file 'answers/5c1f….jsonl' is not a question's record at line 1` | `move it out of the folder; it was not written by answer`. A record of `answer` is one JSON line a call, in UTF-8, with the keys it writes. |
+| `RecordsError: record file 'answers/5c1f….jsonl' holds another question at line 1` | `a record is named by its question's digest; move the file out of the folder`. The line names another digest than its file. |
+| `RecordsError: record file 'answers/5c1f….jsonl' holds an answer its question denies at line 1` | `it was changed after answer wrote it; move the file out of the folder`. A kept answer is held to the question's schema again each time it is read. |
+| `RecordsError: record file 'answers/5c1f….jsonl' is not a plain file` | `move it out of the folder`. A folder or a link stands where the question's record would be. |
 | `RecordsError: two records for input 'pr', trial 'baseline', run 2` | The same call is kept twice, usually from two files joined into one. Keep one of them. |
 | `RecordsError: a kept record of trial 'baseline' was made from another prompt` | A record passed as `--kept`, or kept in a `--runs` folder, was made with a prompt this frame does not plan for that call. Resume only from the records this frame's own run made. |
 | `RecordsError: file 'kept.jsonl' holds a lone surrogate at line 3` | `no file can hold it; correct or drop that record, then run again`. That record holds text, often from another tool, that cannot be written back, and nothing was spent. |
@@ -205,6 +233,8 @@ reach what it needs, and no call was made.
 | `BatteryError: input 'q1' holds the line that parts a body from its input` | `the maker reads what comes before the last '---' line; keep such lines out of inputs and renamings`, from a crossing, whose maker reads the body. From a branch, whose maker reads the input: `the maker reads what comes after the last '---' line; keep such lines out of inputs and renamings`, and there a line of dashes counts in any spacing or line ending. |
 | `BatteryError: battery.maker.instruction says what the maker writes` | A `crossing` or `branch` battery's maker line, `unified` or `egemma`, has no instruction of its own to write the artefact by; the frame's instruction is the reader's. |
 | `BatteryError: maker 'picky' cannot ask about this frame` | `it said '...'`, the maker's own words. A maker given to `midwife.ask.ask` refused the frame's battery line, which it is sent without `output` and with the question's instruction; fix what it names, or give a maker that serves the line. |
+| `BatteryError: maker 'picky' cannot ask about this question` | `it said '...'`, the maker's own words. The maker `answer` asks through refused the question's maker line or its cap; fix what it names. |
+| `BatteryError: maker 'writer' cannot answer to a schema` | `a maker for answer has answer(line, text, schema, max_output_tokens), as UnifiedMaker has`. |
 | `BatteryError: battery kind 'egemma' cannot be asked` | `ask makes its calls through the unified router for a unified frame; for another kind, name a maker with --maker, or pass maker= in Python`. A maker is any object with `make(line, text, max_output_tokens)`, as a crossing's maker has: `--maker midwife.batteries.egemma:EGemmaMaker` asks an `egemma` frame on this machine's eGemma. |
 | `BatteryError: battery.maker names kind 'needs', which Branch() does not make` | `Branch() makes each side of kind unified or egemma; for another, make one with Branch(maker, reader)`. `--battery midwife.batteries.branch:Branch` makes each side from its line: through the router (`unified`) or on this machine's eGemma (`egemma`). The same holds for `battery.reader`. |
 | `BatteryError: the eGemma maker reads no 'also'` | A maker line of kind `egemma` takes `instruction`, `reasoning`, `temperature`, `model` and `revision`; leave out the key named. |
@@ -229,6 +259,7 @@ was spent. These are Python's own errors, said in plain words.
 | `FileNotFoundError: folder 'kiran-runs' does not exist` | `make it, or choose another --runs`. `firm` keeps a frame's runs in a folder you make, so that two frames never share one. |
 | `FileNotFoundError: folder 'kiran-runs' does not exist` | `name the folder gadfly firm kept the successor's runs in`. `gate` reads the runs `firm` kept. |
 | `FileNotFoundError: folder 'kiran-runs' does not exist` | `name the folder gadfly firm keeps the frame's runs in`. `plan --runs` counts the runs `firm` kept there as made. |
+| `FileNotFoundError: folder 'answers' does not exist` | `make it, or name another folder to keep the records in`. `midwife.answer.answer` keeps each question's record in a folder you make; `gadfly answer` says `make it, or choose another --runs`. |
 | `PermissionError: folder 'kiran-runs' cannot be written` | `choose another --runs`. `firm` adds each new run to the folder. |
 | `NotADirectoryError: 'notes.txt' is a file, not a folder` | `--runs names the folder that keeps the frame's runs`. |
 | `PermissionError: folder 'runs' cannot be written` | `choose another --out`. The folder is not yours to write. |
@@ -266,6 +297,8 @@ call did.
 | `OpeningWarning: 1 of 1 questions came back as openings, most often 'the maker returned neither an answer nor an opening' once` | `nothing was answered; ask again into a new file once it answers`. A maker returned something other than a `Made` with text, blank text, or a blank opening; it is never kept as an answer. |
 | `OpeningWarning: 2 of 2 questions came back as openings, most often 'the maker failed (RuntimeError)' (2 times)` | `nothing was answered; ask again into a new file once it answers`. `ask` exits with 1 when every question came back so; an answer that is an opening says why in its `opening`. |
 | `OpeningWarning: 24 of 24 calls came back as openings, most often 'the reader could not be reached (ConnectionRefused)' (24 times)` | `nothing was read; ask again once it answers`. `firm` says it for each run it asked, and exits with 1 when every call it made came back so. |
+| `OpeningWarning: the question came back as an opening, "the answer at '/witnessed/a1' fits none of the choices its schema allows"` | `the opening is kept; --again asks the question again`. The answer did not fit the schema, named a key twice, or was not JSON, and was never repaired; `answer` exits with 1. |
+| `OpeningWarning: the question's kept answer is an opening, 'the answer is not JSON'` | `the opening is kept; --again asks the question again`. The question was read from its record with no call; asking again adds the new call to the same file. |
 | `"the engine's reply does not say which readings it took"` or `"the engine's reply names other readings than were sent"` | With `"readings": "tab"`, Tendora's engine must list in `served.readings` exactly the statements it was sent a reading for; an engine that does not take readings answered from the bare statements, so no label is read. Run an engine that takes them. |
 | `"line 3 of the statements has nothing before its TAB, so the engine was not asked"` | A crossing's maker wrote a statement line with nothing on one side of its TAB, so that call was not sent. The maker's instruction should ask for the text, a TAB, then the reading, on every line. |
 | `"the router could not be reached (...)"` or `"the evaluator could not be reached (...)"` | The same for the router, at `http://127.0.0.1:18766`, or for your evaluator, at the frame's `battery.url`. |
@@ -299,6 +332,8 @@ exits with 3 too, its verdict not yet firm.
 | You see | What to do |
 | --- | --- |
 | `StoppedWarning: asking stopped after 1 of 2 questions; the maker reported 9 output tokens for a call capped at 5` | `ask again into a new file with a budget that covers every miss`. The maker spent more than `--output-tokens` on one answer, which is kept; raise the cap to what a whole answer may spend. |
+| `StoppedWarning: asking stopped before an answer; the maker stopped the question ('the harness is down')` | `nothing was kept; ask again once the maker answers`. The maker raised `StopRun`, so no record was written and `answer` exits with 3. |
+| `StoppedWarning: asking stopped after its call; the maker reported 999 output tokens for a call capped at 256` | The answer is kept and printed, and `answer` exits with 3: raise `--output-tokens` to what a whole answer may spend. |
 | `StoppedWarning: asking stopped after 1 of 2 questions; the maker stopped the asking ('the router is gone')` | `ask again into a new file with a budget that covers every miss`. The maker raised `StopRun`: its harness failed, not the frame, and that question has no answer. Fix what the reason names, then ask again. |
 | `StoppedWarning: asking stopped after 1 of 3 questions; the token budget cannot cover another answer` | `ask again into a new file with a budget that covers every miss`. Raise `--token-budget`, or leave it out; a maker that spends past `--output-tokens` stops it the same way, with its own reason. |
 | `StoppedWarning: the run stopped after 3 of 8 calls; the token budget (30) is spent` | `finish with --kept 'records.jsonl' and a new --out`. Raise `--token-budget` first. |

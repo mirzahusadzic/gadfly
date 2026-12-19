@@ -25,6 +25,7 @@ INSIDE = {
     ("batteries/critic.py", "Late"),
     ("batteries/critic.py", "KeyError"),
     ("batteries/unified.py", "TimeoutError"),
+    ("answer.py", "ValueError"),  # NaN or Infinity, refused while the answer is parsed
 }
 
 

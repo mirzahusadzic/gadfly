@@ -16,6 +16,8 @@ and on GitHub. For narrative guidance start with
   obligations.
 - **[`midwife.ask`](#midwifeask):** one question to the reader about each
   input that missed its expected answer, kept apart from every verdict.
+- **[`midwife.answer`](#midwifeanswer):** one structured question to a
+  maker line's model, read strictly and kept by its digest.
 - **[`midwife.stats`](#midwifestats):** how firm each trial and verdict is,
   and how likely a quorum is to reach a level.
 - **[`midwife.withhold`](#midwifewithhold):** text that must not leave this
@@ -831,6 +833,122 @@ count is kept only if it is a whole number, not negative and not huge,
 and a call with no sound output count is charged the cap. One that
 reports more output than the cap, or raises `StopRun`, stops the asking.
 Openings and a stop are raised as warnings, as `run` raises them.
+<!-- end api -->
+
+<!-- api midwife.answer -->
+
+---
+
+### midwife.answer
+
+One structured question: a maker line's model asked once, under the
+line's own instruction, to answer the caller's JSON schema, and the answer
+kept by the question's digest so it is never paid for twice.
+
+A question is `{"maker": LINE, "prompt": TEXT, "schema": SCHEMA}`, with
+`"run": n` to ask the same question again as a run of its own (0 when left
+out). Its digest is the SHA-256 of the line, prompt, schema, run and cap,
+and its record is the file `<digest>.jsonl` in the folder given: asked
+again, the question is read from there with no call, and neither the maker
+nor a withhold set is consulted. A kept opening is asked again only when
+asked to (`again`), and its new call is added to the same file, a line a
+call, so a record is never written over.
+
+The answer is read strictly. It must be JSON that names each key of an
+object once, with no NaN or Infinity, and fit the schema by Gadfly's own
+check of a fixed set of keywords: `type` (object, array, string, integer,
+boolean, null, or a list of them), `properties`, `required`,
+`additionalProperties: false`, `enum`, `items`, `minItems`, `maxItems`,
+`uniqueItems`, and `anyOf` standing alone below the root, with
+`description` and `title` as notes. An integer is
+written without a fraction or an exponent. A schema using any other keyword
+is refused before a call, so the check never guesses, and an answer that
+does not fit is an opening that says where, never a repaired answer.
+
+No verdict, report or count reads an answer: what it is for is the
+caller's.
+
+#### AnswerResult
+
+What `answer` did: the question's digest and record file, its run,
+whether the answer was kept from an earlier call (`kept`, no call made),
+and the answer or an opening that says why there is none, with what
+the call spent and what served it; `stopped` says why the asking
+stopped short, if it did.
+
+```python
+@dataclass(frozen=True)
+class AnswerResult
+```
+
+##### AnswerResult.as_dict
+
+The result as a plain dict, as `gadfly answer --json` prints it.
+
+```python
+as_dict()
+```
+
+#### answer
+
+Ask `question` once through `maker` (the unified router's for a
+unified line), each answer capped at `budget`'s output tokens, and keep
+it in `runs` under the question's digest; a question kept there is read
+with no call. `again` asks a kept opening again; a kept answer stays as
+it is.
+
+```python
+answer(
+    question,
+    budget,
+    *,
+    runs,
+    maker=None,
+    withhold=None,
+    again=False,
+)
+```
+
+Before any call: the question's shape and its schema are refused if
+they are not what the module docstring says; then, only when a call is
+needed, a token budget that cannot cover one answer, a maker with no
+`answer`, text the withhold set withholds in what the call would send
+(its training part only when the maker says its calls may train), and
+the maker's own check of the line and the cap. A maker that fails, or
+returns anything but a `Made` with text, gives an opening; one that
+raises `StopRun` keeps nothing and stops. An opening is raised as an
+`OpeningWarning`, a stop or a report past the cap as a
+`StoppedWarning`.
+
+#### read_question
+
+The question with its run, `{"maker", "prompt", "schema", "run"}`,
+or a `UsageError` that says what is wrong with it.
+
+```python
+read_question(question)
+```
+
+#### check_schema
+
+Refuse a schema whose answers Gadfly's own check could not hold it
+to: a keyword outside the fixed set, a value the keyword does not take,
+or a keyword for a type the schema does not allow. The schema's root
+describes an object, as a structured answer is one.
+
+```python
+check_schema(schema, at="", depth=0)
+```
+
+#### read_answer
+
+The answer `text` holds and None, or None and an opening that says
+why it is no answer: not JSON, a key named twice, or a value its schema
+does not allow, and where.
+
+```python
+read_answer(text, schema)
+```
 <!-- end api -->
 
 <!-- api midwife.stats -->
@@ -2894,6 +3012,15 @@ whose baseline missed its expected answer, each answer kept as it comes.
 
 ```python
 command_ask(args)
+```
+
+#### command_answer
+
+`gadfly answer`: one structured question asked once, its answer kept
+in --runs by the question's digest, and read from there when it is.
+
+```python
+command_answer(args)
 ```
 
 #### command_check_frame

@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__, errors, recoil, stats
+from .answer import answer
 from .ask import Answer, _misses, ask
 from .errors import (
     BatteryError,
@@ -865,6 +866,79 @@ def command_ask(args) -> int:
     return status
 
 
+def command_answer(args) -> int:
+    """`gadfly answer`: one structured question asked once, its answer kept
+    in --runs by the question's digest, and read from there when it is."""
+    text = read_text(args.question, UsageError)
+    question = load_json(args.question, text, UsageError)
+    _keys_once(args.question, text)
+    withhold = _withhold(args)
+    maker = load_maker(args.maker) if args.maker else None  # None: the router's, for unified
+    folder = _runs_folder(args.runs, "make it, or choose another --runs", write=True)
+    with warnings.catch_warnings(record=True) as caught:  # said below, as run says them
+        warnings.simplefilter("always", GadflyWarning)
+        result = answer(
+            question,
+            Budget(args.calls, args.output_tokens, args.token_budget),
+            runs=folder,
+            maker=maker,
+            withhold=withhold,
+            again=args.again,
+        )
+    for warning in caught:  # any other code's warning, shown as Python would
+        if not issubclass(warning.category, GadflyWarning):
+            warnings.showwarning(
+                warning.message, warning.category, warning.filename, warning.lineno
+            )
+    status = (
+        OpeningWarning.exit
+        if result.opening is not None
+        else StoppedWarning.exit
+        if result.stopped
+        else 0
+    )
+    raised = []
+    for warning in (w.message for w in caught if issubclass(w.category, GadflyWarning)):
+        if isinstance(warning, OpeningWarning):
+            warning.add_note("the opening is kept; --again asks the question again")
+        if isinstance(warning, StoppedWarning) and result.answer is None:
+            warning.add_note("nothing was kept; ask again once the maker answers")
+        raised.append((warning, warning.exit))
+    if args.json:
+        payload = result.as_dict() | {
+            "exit": status,
+            "warnings": [described(warning, gives) for warning, gives in raised],
+        }
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+    else:
+        if result.opening is None and result.answer is not None:
+            print(json.dumps(result.answer, ensure_ascii=False))
+        how = "read with no call from" if result.kept else "kept in"
+        print(f"{how} {_shell(result.record)}", file=sys.stderr)
+        for warning, _ in raised:
+            notes = list(getattr(warning, "__notes__", []))
+            print(f"{type(warning).__name__}: {warning}", *notes, sep="\n", file=sys.stderr)
+    return status
+
+
+def _keys_once(path: str, text: str) -> None:
+    # a question's text read again, keeping each object's keys in order: a
+    # key named twice is refused, since a plain read keeps the last alone
+    twice: list[str] = []
+
+    def pairs(items):
+        keys = [key for key, _ in items]
+        twice.extend(key for n, key in enumerate(keys) if key in keys[:n])
+        return dict(items)
+
+    json.loads(text, object_pairs_hook=pairs)
+    if twice:
+        raise UsageError(
+            f"{_named(path)} names key {twice[0]!r} twice",
+            "name each key once; only the last was read",
+        )
+
+
 def command_check_frame(args) -> int:
     """`gadfly check-frame`: the frame's shape against the schema (when
     jsonschema is installed), then the parser's authoritative refusal, and
@@ -1625,6 +1699,32 @@ def parser() -> argparse.ArgumentParser:
     asked.add_argument("--json", action="store_true", help="print JSON instead of text")
     asked.set_defaults(func=command_ask)
 
+    answered = command("answer", help="ask one structured question, kept by its digest")
+    answered.add_argument("question", help="the question, a JSON file, or - for stdin")
+    answered.add_argument(
+        "--maker", help="module:Class to ask through, local code; unified lines need none"
+    )
+    answered.add_argument(
+        "--runs", required=True, help="the folder that keeps each question's record"
+    )
+    answered.add_argument(
+        "--calls", required=True, type=int, help="the most calls to make, 1 for the question's"
+    )
+    answered.add_argument(
+        "--output-tokens", type=int, default=512, help="the answer's cap, 512 by default"
+    )
+    answered.add_argument("--token-budget", type=int, help="the most output tokens in all")
+    answered.add_argument(
+        "--again", action="store_true", help="ask again a question whose kept answer is an opening"
+    )
+    answered.add_argument(
+        "--withhold",
+        metavar="FILE",
+        help="refuse before any call a question holding text it withholds",
+    )
+    answered.add_argument("--json", action="store_true", help="print JSON instead of text")
+    answered.set_defaults(func=command_answer)
+
     check = command("check-frame", help="check a frame before any call")
     check.add_argument("frame", help="the frame, a JSON file, or - for stdin")
     check.add_argument(
@@ -1800,7 +1900,7 @@ def parser() -> argparse.ArgumentParser:
     gated.set_defaults(func=command_gate)
 
     root.commands = {"plan": show, "run": execute, "report": report, "check-frame": check}
-    root.commands.update(ask=asked)
+    root.commands.update(ask=asked, answer=answered)
     root.commands.update(portfolio=portfolio, stats=counted)
     root.commands.update(walk=walked, successor=drafted, firm=firmed, gate=gated)
     return root

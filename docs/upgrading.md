@@ -10,6 +10,15 @@ and until then uv answers that it does not exist. Wait a few minutes, then
 
 ---
 
+### To 0.20.0, not yet released
+
+No verdict, frame or record changes. `gadfly answer` and `midwife.answer.answer` are new: one question to a maker line's model, answered to the caller's own JSON schema, read strictly and kept in a folder by the question's digest, so the same question is read back with no call ([ask one structured question](command-line.md#ask-one-structured-question)). It is the command `UnifiedMaker.answer` lacked, and nothing else calls a model, so a caller who does not ask spends nothing new.
+
+- **A reply is held to its schema by Gadfly.** A key named twice, NaN, or a value the schema does not allow is an opening, never a repaired answer, and a schema using a keyword outside the set Gadfly checks is refused before any call.
+- **Records are one file a question.** Each call adds a line to `<digest>.jsonl` in `--runs`, and `--again` asks a kept opening once more, so a record is never written over.
+
+---
+
 ### To 0.19.0
 
 No verdict, frame or record changes. `gadfly ask --maker module:Class` asks through a maker named on the command line, as `run --battery` names a battery: any class with `make(line, text, max_output_tokens)`, Gadfly's own `UnifiedMaker` and `EGemmaMaker` included, so the command now asks any frame kind that Python's `ask(maker=...)` could. Its module is imported from the current folder, local code, so name only a class you trust; the command line page shows it under ask.

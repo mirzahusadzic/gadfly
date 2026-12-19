@@ -2,8 +2,8 @@
 
 `gadfly` checks, plans, runs and reports frames from a terminal, and carries
 recoil through them, using only the public pipeline. Most commands take a
-frame file, `report` and `stats` its records, one JSON object per line, and
-`portfolio` the reports of several frames.
+frame file, `report` and `stats` its records, one JSON object per line,
+`portfolio` the reports of several frames, and `answer` one question.
 
 `uv run python -m midwife` is the same command. `gadfly` alone prints its
 help with examples, and `gadfly --version` its version.
@@ -27,6 +27,7 @@ in a command.
 | `run FRAME` | yes, up to `--calls` | the calls written and how to read the verdict, then an `OpeningWarning` for calls that came back as openings and a `StoppedWarning` for an early stop | 0; 1 when every call came back as an opening, stopped early or not; 3 when stopped early, its records partial; 130 when stopped by Ctrl-C; 141 when its reader stops reading; a refusal's |
 | `report FRAME RECORDS` | no | the overall category, then each input's levels, evidence and open obligations, and where the frame names `expected`, whether each baseline read its label | 0; a refusal's |
 | `ask FRAME RECORDS` | yes, one call for each input that missed its expected answer | each input asked, the label it read, its expected labels and the answer, then an `OpeningWarning` or a `StoppedWarning` as `run` says them | 0; 1 when every question came back as an opening; 3 when stopped early; a refusal's |
+| `answer QUESTION --runs FOLDER` | yes, one call unless the answer is kept | the answer's JSON, or nothing for an opening, and where it is kept, then an `OpeningWarning` or a `StoppedWarning` | 0; 1 when the answer is an opening, new or kept; 3 when the maker stopped it or reported more than the cap; a refusal's |
 | `stats FRAME RECORDS...` | no | each trial's answers over the kept runs, how firm they are and how far they moved or held, the quorum's power, and how often each run's verdict comes out the same when its calls are drawn again | 0; a refusal's |
 | `walk FRAMES... --from FRAME` | no | the piece, each hole it fits in the order it would be asked, each whose fit defers, each frame that passed it on, each text it could not follow, and whether the walk is complete; with `--made`, the records that made each artefact it climbed through; with `--sideways`, which frames it reached aside; with `--vectors`, each fit's cosine or why it has none; with `--calls`, each fit's calls until firm and whether they are covered | 0; a refusal's |
 | `successor FRAME --hole ID --from FRAME` | no | the drafted frame, checked, on standard output or in a new file, and whether it asks another question | 0; a refusal's |
@@ -270,6 +271,68 @@ uv run gadfly ask frame.json records.jsonl --calls auto \
 | `--token-budget` | a whole number, none by default | The most output tokens in all. |
 | `--withhold` | a file, or `-` | Refuses, before any call, a frame whose text the set withholds. |
 | `--json` | flag | Prints the misses planned and asked, the inputs read as expected as `met` and those whose baseline read no label as `unread`, neither asked, the tokens reported as `usage`, the openings, why it stopped, its exit status, its warnings and every answer, as one JSON object. |
+
+---
+
+### Ask one structured question
+
+`answer` asks a model one question through the unified router and keeps the
+answer by the question's digest. It is the command for `UnifiedMaker.answer`:
+the question names the maker line, the prompt and the JSON schema the answer
+must meet, and no verdict, report or count reads what comes back.
+
+```bash
+uv run gadfly answer question.json --runs answers \
+  --calls 1 --output-tokens 256
+```
+
+The question is one JSON object, read with each key named once.
+
+| Key | Value |
+| --- | --- |
+| `maker` | A unified maker line: `kind`, `model`, `instruction`, and as the unified battery reads them `reasoning`, `trainsOnInputs` and `endpoints`. |
+| `prompt` | The text the model reads under the line's instruction. |
+| `schema` | The answer's shape, an object at its root, in the keywords below. |
+| `run` | A whole number from 0, 0 when left out: the same question asked again as a run of its own. |
+
+The answer goes to `<digest>.jsonl` in the `--runs` folder, the digest being
+the SHA-256 of the line, prompt, schema, run and cap. Asked again, the question
+is read from there with no call, needing neither the router nor `--withhold`.
+An answer that came back as an opening is kept too, and `--again` asks it once
+more, adding its call to the same file as a line of its own.
+
+The answer is read strictly: JSON naming each key of an object once, with no
+NaN or Infinity, that fits the schema by Gadfly's own check. The check reads
+`type` (object, array, string, integer, boolean or null, or a list of them),
+`properties`, `required`, `additionalProperties` false, `enum`, `items`,
+`minItems`, `maxItems`, `uniqueItems`, and `anyOf` below the root, with
+`description` and `title` as notes, and an integer is written without a
+fraction. A schema using anything else is refused before any call, and an
+answer that does not fit is an opening that says where, never a repaired one.
+
+Each line of a record holds the digest, the run and the cap, the answer or the
+opening, the reply's first 2,000 characters as `raw`, the tokens reported as
+`usage`, and what served the call. In Python, `midwife.answer.answer` takes the
+question as a dict and returns what `--json` prints, but its exit status and
+warnings, which it raises:
+
+```python
+from midwife.answer import answer
+from midwife.types import Budget
+
+result = answer(question, Budget(1, 256), runs="answers")
+```
+
+| Flag | Value | Effect |
+| --- | --- | --- |
+| `--runs` | a folder, required | Where each question's record is kept and read; it must exist and be writable. |
+| `--calls` | a whole number, required | The most calls to make; 1 allows the question's. |
+| `--output-tokens` | a whole number, 512 by default | The answer's cap, a thinking model's thought included, and part of the digest. |
+| `--token-budget` | a whole number, none by default | The most output tokens in all; one below the cap is refused before a call. |
+| `--again` | flag | Asks again a question whose kept answer is an opening; a kept answer stays as it is. |
+| `--maker` | `module:Class`, none by default | A maker with `answer(line, text, schema, max_output_tokens)` to ask through, made with no arguments, local code as for `ask`. Without it a unified line is asked through the router and any other kind is refused. |
+| `--withhold` | a file, or `-` | Refuses, before any call, a question whose maker line, prompt or schema holds text the set withholds; its training part only when the maker may train. |
+| `--json` | flag | Prints the digest, the record, the run, whether the answer was `kept`, the answer or the opening, the reply as `raw`, the tokens reported as `usage`, what served it, why it stopped, its exit status and its warnings, as one JSON object. |
 
 ---
 
