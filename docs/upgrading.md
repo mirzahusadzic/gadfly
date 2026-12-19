@@ -10,7 +10,7 @@ and until then uv answers that it does not exist. Wait a few minutes, then
 
 ---
 
-### To 0.20.0, not yet released
+### To 0.20.0
 
 No verdict, frame or record changes. `gadfly answer` and `midwife.answer.answer` are new: one question to a maker line's model, answered to the caller's own JSON schema, read strictly and kept in a folder by the question's digest, so the same question is read back with no call ([ask one structured question](command-line.md#ask-one-structured-question)). It is the command `UnifiedMaker.answer` lacked, and nothing else calls a model, so a caller who does not ask spends nothing new.
 
