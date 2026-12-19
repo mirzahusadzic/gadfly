@@ -383,6 +383,11 @@ and the input, as any battery sees a body and its input:
 }
 ```
 
+Muse Spark 1.3 Contributor has since been retired by its provider, and the
+router answers it with `model-retired`. A live line names
+`openrouter/openai/gpt-6-luna` at `medium` for the maker instead, with no
+`trainsOnInputs`, since the router sends it under the deny data policy.
+
 #### A maker before the evidence
 
 Someone holds a claim, and a reader is to say whether a page bears it. The
@@ -504,6 +509,10 @@ not think at all:
   }
 }
 ```
+
+These are the lines the runs above were made with. Muse Spark 1.3
+Contributor has since been retired, so a live line names
+`openrouter/openai/gpt-6-luna` at `medium` for the maker, as for a crossing.
 
 It runs as a crossing does, with `--battery midwife.batteries.branch:Branch`.
 On this machine alone, both sides are eGemma, the maker thinking and the

@@ -277,6 +277,14 @@ transcripts above read the same runs.
 
 ### Run it live
 
+> [!NOTE]
+> Muse Spark 1.3 Contributor, which made and read these runs, has since been
+> retired by its provider, and the router answers it with `model-retired`, so
+> the commands below come back as openings and spend nothing. To ask live,
+> copy the frame with `openrouter/openai/gpt-6-luna` in both lines, at
+> `medium` for the maker and `none` for the reader, and no `trainsOnInputs`: a
+> new frame, with its own hash and runs, never read as the kept one.
+
 The kept runs were made and read by Muse through unified-model-router, with
 the `crossing` battery, and a live run asks it the same way, with the router
 running on this machine

@@ -359,6 +359,14 @@ and "Show them as they were read" gives back the set Muse read.
 
 ### Run it live
 
+> [!NOTE]
+> Muse Spark 1.3 Contributor, which read these runs, has since been retired
+> by its provider, and the router answers it with `model-retired`, so the
+> commands below come back as openings and spend nothing. To ask live, copy
+> the frame with `openrouter/openai/gpt-6-luna` at `none` as its model and no
+> `trainsOnInputs`: a new frame, with its own hash and runs, never read as the
+> kept one.
+
 `examples/dolls.py` reads the kept runs back and calls no model. Live, each
 frame goes to Muse through unified-model-router, as its runs did, with the
 router running on this machine
