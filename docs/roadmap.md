@@ -88,9 +88,9 @@ These come next, most useful first. None is built yet.
 
 1. **Known answers:** frames whose dependence is fixed by construction, where
    the answer comes only from the anchor, only from the reader's prior, from
-   a decoy, or from the wording. Each category is read against that truth, as
-   a confusion matrix with an error rate for each, predictions written first,
-   so it says how often a category is wrong.
+   a decoy, or from the wording. Each category is read against that truth, in
+   a table with a row for each kind of dependence, predictions written first.
+   One error rate would only say how many frames of each kind were built.
 2. **A pipeline built elsewhere:** frames and runs from someone else's
    system, kept and read as the examples are, so the method meets decisions
    its author did not choose.

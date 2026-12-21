@@ -32,9 +32,9 @@ Gadfly is a test harness for that belief:
 - **Gadfly makes fixed edits to the documents:** cut that line, cut a harmless line, rename things, move a line, cut the link that makes the line apply, or cut everything that matters.
 - **It asks the same question each time**, several times over, and keeps every answer.
 - **Fixed rules, not another AI, turn the pattern into a verdict:**
-  - *carried*: it rests on that line, for the reason you claimed;
+  - *carried*: it rests on that line, and every check of that passed;
   - *cooled*: it doesn't need that line, something else decides;
-  - *coupled but misaligned*: the line matters, but the decision moves the wrong way, or names and order sway it;
+  - *coupled but misaligned*: the decision moves, but not as promised, because it goes the wrong way, or names and order sway it;
   - *unresolved*: it can't tell yet, and it names the missing check;
   - *outside scope*: whoever receives the decision says that line isn't theirs to promise.
 

@@ -17,8 +17,9 @@ that matches names the category.
   every carriage check passed: presentation and the shams held, the bypass
   exposed its opening, and the frame says the observation is what the
   recipient receives.
-- **`coupled but misaligned`:** the relation matters, but presentation or
-  placement moved it, or ablation moved it where the promise disallows.
+- **`coupled but misaligned`:** the observation moves, but not as promised:
+  presentation or placement moved it, ablation moved it where the promise
+  disallows, or an inversion did not turn it as declared.
 - **`cooled`:** ablation left the observation unchanged while a control
   showed the scorer can move, so this relation has no operative influence
   here.
@@ -89,6 +90,12 @@ rung 22b's five runs, whose control answered unknown, as its baseline did.
   evidence says why (`not carried while 1 carriage check is open`).
 - **Under `carriage: listed`:** the category stands, with its open checks
   listed beside it.
+
+**Carried is about the line, not its sense.** A reader that only matches words
+in the line and in what makes it apply can read carried with nothing listed
+open, since its answer does rest on them. Only a declared
+[inversion](interventions.md#inversion-asks-for-a-direction) asks whether the
+answer follows what the line says.
 
 #### Outside scope
 

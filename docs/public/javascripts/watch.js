@@ -50,7 +50,7 @@
   const SAY = {
     carried: "The answer really rests on that line, through the link that ties it to this case.",
     cooled: "The answer does not need that line. Something else decides it.",
-    "coupled but misaligned": "The line matters, but changing things pushes the answer where it should not go.",
+    "coupled but misaligned": "The answer moves, but not as promised.",
     unresolved: "Gadfly cannot tell yet.",
     "outside scope": "The owner has said this is not theirs to promise.",
   };

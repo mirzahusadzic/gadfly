@@ -81,6 +81,12 @@ Both cut more than the anchors, but they answer different questions.
   `carriage: all-checks` a finding is `cooled` only beside a control that
   moved.
 
+Let the control cut every line the answer could rest on, not the anchors and
+one more. A reader that decides by a line the control left in place reads
+unresolved, `and so did the control; the scorer cannot tell`, where a wider
+control would have read it cooled. The fix is a new frame whose control cuts
+more, as in [A frame built wrong](examples/built-wrong.md).
+
 ---
 
 ### Presentation is one pass

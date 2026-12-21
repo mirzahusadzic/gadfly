@@ -75,8 +75,9 @@ that matches names the category.
   every carriage check passed: presentation and the shams held, the bypass
   exposed its opening, and the frame says the observation is what the
   recipient receives.
-- **`coupled but misaligned`:** the relation matters, but presentation or
-  placement moved it, or ablation moved it where the promise disallows.
+- **`coupled but misaligned`:** the observation moves, but not as promised:
+  presentation or placement moved it, ablation moved it where the promise
+  disallows, or an inversion did not turn it as declared.
 - **`cooled`:** ablation left the observation unchanged while a control
   showed the scorer can move, so this relation has no operative influence
   here.

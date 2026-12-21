@@ -147,12 +147,13 @@ pr: carried
 - **Discrimination:** whether the reader can move at all, which a control
   that moved settles.
 - **Categories:** five, none of them a score. `carried`: the decision rests
-  on the anchors, for the reason claimed. `coupled but misaligned`: the
-  anchors matter, but the answer moves where the frame does not allow, or
-  wording or order moves it. `cooled`: the decision does not need the
-  anchors, and a control showed the reader can move. `unresolved`: the
-  evidence cannot tell yet, and the open check is named. `outside scope`:
-  the receiving owner excludes the relation, with their check recorded.
+  on the anchors, and the checks it needs passed. `coupled but misaligned`: the
+  answer moves, but not as promised, where the frame does not allow or with
+  wording or order, which may be all it follows. `cooled`: the decision does
+  not need the anchors, and a control showed the reader can move.
+  `unresolved`: the evidence cannot tell yet, and the open check is named.
+  `outside scope`: the receiving owner excludes the relation, with their
+  check recorded.
 - **Stable and session:** with `standing.stable`, the baseline and the
   repeat, each a session of `quorum` calls, must not split.
 - **Agreement and power:** how often a reader gives its usual answer, and
