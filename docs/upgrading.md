@@ -10,7 +10,7 @@ and until then uv answers that it does not exist. Wait a few minutes, then
 
 ---
 
-### To 0.20.1, not yet released
+### To 0.20.1
 
 No verdict, frame or record changes; two lines of evidence are reworded. Where an inversion or an input inversion moves the answer to the label the ablation gave, a carried finding now says so, as `inversion moved it kept -> added, as the ablation did, so it does not show that the answer follows the relation's sense`. It said `; the answer follows the relation's sense`, or `; the answer follows what is asked`, which a scorer that only matches words could earn ([inversion](interventions.md#inversion-asks-for-a-direction)). Of the kept examples' findings, seven now read so, and none changes its verdict.
 
