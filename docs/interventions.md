@@ -138,13 +138,23 @@ baseline's own label never counts:
       "the incident commander does not approve the restore"
   }
 },
-"allowed": {"ablation": ["open"], "inversion": ["Yes", "No", "open"]}
+"allowed": {"ablation": ["open"], "inversion": ["Yes", "No"]}
 ```
 
 It is read after an ablation that moved as allowed. An inversion that stays
 at the baseline, or reaches a label `allowed.inversion` does not list, is
 coupled but misaligned; one with no agreed level leaves direction open. A
 frame that declares none reads as it would without the trial.
+
+List only what the turned relation decides, never the label a cut gives, here
+`open`. A reader that matches the anchor's words and understands none of them
+moves to that label too, once the words are gone. Left off the list, that
+reads misaligned; listed, it can read carried, and the evidence says `as the
+ablation did, so it does not show that the answer follows the relation's
+sense`.
+
+Turning the sense with a "not" that keeps the words, as above, catches such a
+reader as well, since it stays at the baseline.
 
 Its limits are three. A who-question may rightly keep its answer when a
 description of the person is inverted, so a person declares the phrase. A
@@ -172,6 +182,11 @@ allow, is coupled but misaligned. A map can swap two phrases in one pass:
 An input the map does not reach is asked as it stands, and its level is not
 read as a stay. Opening is not failing: a negated description often leaves
 a question open, which the frame allows by listing `open`.
+
+Where the turned answer is also the label a cut gives, it does not show that
+the question was read, and the evidence says `as the ablation did, so it does
+not show that the answer follows what is asked`. To show it, turn the question
+into one whose answer a cut does not give.
 
 ---
 

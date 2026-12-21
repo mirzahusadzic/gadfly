@@ -659,9 +659,17 @@ def _ablated(frame: Frame, finding: Finding, levels: dict[str, str | None], base
     # The trials that settled more than the ablation are named too, so two
     # findings that ran different trials never read the same.
     for trial, _, follows in TURNS:
-        if trial in levels:
-            name = trial.replace("-", " ")
-            say(f"{name} moved it {base} -> {levels[trial]}; the answer follows {follows}")
+        if trial not in levels:
+            continue
+        name, turned = trial.replace("-", " "), levels[trial]
+        if turned == ablated:
+            # a scorer that only matches the words turned moves so too, once they change
+            say(
+                f"{name} moved it {base} -> {turned}, as the ablation did, "
+                f"so it does not show that the answer follows {follows}"
+            )
+        else:
+            say(f"{name} moved it {base} -> {turned}; the answer follows {follows}")
     if "bypass" in levels and _fallback(frame, levels, base) is None:
         say(f"bypass moved it {base} -> {levels['bypass']}, so no hidden fallback")
     if "control" in levels:

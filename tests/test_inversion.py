@@ -108,9 +108,31 @@ def test_turning_what_is_asked_turns_or_opens_each_answer(fixture, approved, ref
     assert findings["approved"].levels["input-inversion"] == approved
     assert findings["not-approved"].levels["input-inversion"] == refused
     assert {f.category for f in findings.values()} == {CARRIED}
-    assert "input inversion moved it Yes -> " + approved + "; the answer follows what is asked" in (
-        findings["approved"].evidence
+
+
+def turned(fixture):
+    frame = situate(json.loads((FRAME.parent / f"{fixture}.json").read_text(encoding="utf-8")))
+    return {f.input: f for f in read(frame, Asked())}["approved"]
+
+
+def test_a_case_reaches_another_answer_than_the_ablation_and_follows_what_is_asked():
+    finding = turned("restore-case-inversion")
+    assert (finding.levels["ablation"], finding.levels["input-inversion"]) == ("open", "No")
+    assert "input inversion moved it Yes -> No; the answer follows what is asked" in (
+        finding.evidence
     )
+
+
+def test_a_question_lands_where_the_ablation_did_and_does_not_show_it_is_followed():
+    # the scorer here does read the question, but its answer is the one a cut
+    # gives, so a scorer that only matched words would have answered the same
+    finding = turned("restore-question-inversion")
+    assert (finding.levels["ablation"], finding.levels["input-inversion"]) == ("open", "open")
+    assert finding.category == CARRIED
+    assert (
+        "input inversion moved it Yes -> open, as the ablation did, "
+        "so it does not show that the answer follows what is asked"
+    ) in finding.evidence
 
 
 @pytest.mark.parametrize("fixture", ["restore-case-inversion", "restore-question-inversion"])

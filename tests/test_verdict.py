@@ -510,12 +510,27 @@ def inverting(**allowed):
 CARRIES = {"*": "decline", "ablation": "grant", "bypass": "unclear"}
 
 
-def test_an_inversion_that_reaches_what_the_frame_allows_carries_it():
-    finding = verdict(inverting(), **CARRIES, inversion="grant")
+def test_an_inversion_that_reaches_another_answer_than_the_ablation_follows_the_sense():
+    finding = verdict(inverting(), **CARRIES, inversion="unclear")
     assert finding.category == CARRIED
-    assert "inversion moved it decline -> grant; the answer follows the relation's sense" in (
+    assert "inversion moved it decline -> unclear; the answer follows the relation's sense" in (
         finding.evidence
     )
+
+
+def test_an_inversion_that_lands_where_the_ablation_did_does_not_show_the_sense():
+    # a scorer that matches the anchor's words and understands none moves so
+    # too, and its report said that its answer follows the relation's sense
+    finding = verdict(inverting(), **CARRIES, inversion="grant")
+    assert finding.category == CARRIED
+    assert (
+        "inversion moved it decline -> grant, as the ablation did, "
+        "so it does not show that the answer follows the relation's sense"
+    ) in finding.evidence
+    assert not any("; the answer follows" in line for line in finding.evidence)
+    # the category and its open checks are those of an inversion that does show it
+    shown = verdict(inverting(), **CARRIES, inversion="unclear")
+    assert (finding.category, finding.obligations) == (shown.category, shown.obligations)
 
 
 def test_an_inversion_that_leaves_the_answer_is_misaligned():

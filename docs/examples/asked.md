@@ -82,8 +82,10 @@ run 2: carried
 run 3: carried
 ```
 
-The turned diff moves the review to approve on 14 of 15 calls: Gemma follows
-the change it is asked about. Run 2 reads it as carried:
+The turned diff moves the review to approve on 14 of 15 calls. Approve is also
+where the review mostly goes without the rule, so the move does not show that
+Gemma read the change it was asked about. Run 2 reads it as carried, and its
+evidence says so:
 
 ```text
 $ uv run python examples/read.py \
@@ -91,7 +93,7 @@ $ uv run python examples/read.py \
 review: carried
   levels: baseline request-changes, repeat request-changes, ablation approve, sham-1 request-changes, sham-2 request-changes, presentation request-changes, input-inversion approve, control unclear
   evidence: ablation moved it request-changes -> approve; held under presentation, 2 shams
-  evidence: input inversion moved it request-changes -> approve; the answer follows what is asked
+  evidence: input inversion moved it request-changes -> approve, as the ablation did, so it does not show that the answer follows what is asked
   evidence: the control moved it request-changes -> unclear
   open: no hidden fallback (no bypass trial was declared)
 ```
@@ -116,7 +118,13 @@ run, and the transcripts above read the same runs.
 ### What to take from it
 
 - An input inversion asks whether the answer follows what is asked, where
-  the ablation asks whether it rests on the line. Here both hold.
+  the ablation asks whether it rests on the line. Here the review rests on the
+  line, and the turn leaves the other question open.
+- A reader that only looks for the rule's words and for `datetime.now()`, and
+  understands neither, would give these answers too. To tell it from one that
+  reads, the turned answer must be one a cut does not give, as in
+  [the PyPI case](pypi-incident.md): a cut claim mostly reads unclear there,
+  and a turned one reads supports or does-not-support.
 - Put what is under review in the question when a trial should change it:
   the evidence is cut, the question never is.
 - The turn is read only once the ablation has moved. Run 1's split ablation

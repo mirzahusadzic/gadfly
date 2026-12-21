@@ -10,6 +10,15 @@ and until then uv answers that it does not exist. Wait a few minutes, then
 
 ---
 
+### To 0.20.1, not yet released
+
+No verdict, frame or record changes; two lines of evidence are reworded. Where an inversion or an input inversion moves the answer to the label the ablation gave, a carried finding now says so, as `inversion moved it kept -> added, as the ablation did, so it does not show that the answer follows the relation's sense`. It said `; the answer follows the relation's sense`, or `; the answer follows what is asked`, which a scorer that only matches words could earn ([inversion](interventions.md#inversion-asks-for-a-direction)). Of the kept examples' findings, seven now read so, and none changes its verdict.
+
+- **Code that matches the old lines** should match their start, `inversion moved it` or `input inversion moved it`, or read the finding's `levels`. A turn that reaches another label than the ablation's says what it said before.
+- **To show that the turn is followed,** list under `allowed.inversion` or `allowed.inputInversion` only what the turned text decides, in a new frame with runs of its own.
+
+---
+
 ### To 0.20.0
 
 No verdict, frame or record changes. `gadfly answer` and `midwife.answer.answer` are new: one question to a maker line's model, answered to the caller's own JSON schema, read strictly and kept in a folder by the question's digest, so the same question is read back with no call ([ask one structured question](command-line.md#ask-one-structured-question)). It is the command `UnifiedMaker.answer` lacked, and nothing else calls a model, so a caller who does not ask spends nothing new.
