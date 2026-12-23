@@ -10,7 +10,7 @@ and until then uv answers that it does not exist. Wait a few minutes, then
 
 ---
 
-### To 0.21.0, not yet released
+### To 0.21.0
 
 No rule or hash changes, and every kept run reads as before. The `decision` battery is new: `--battery midwife.batteries.decision:Decision`, or `Decision()` in Python, asks a model that picks a label and writes nothing, one call a trial ([decision models](batteries.md#decision-models)). It needs a router whose `GET /health` lists `decisionModels`, and a frame that does not name it is read as before.
 
