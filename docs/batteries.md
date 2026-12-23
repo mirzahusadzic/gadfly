@@ -225,6 +225,10 @@ that lists none needs an update.
   instruction says of it.
 - **What comes back.** The option it picked is the label, however unsure it
   was. The record's `raw` keeps the probability of each.
+- **Leave a line in every trial.** `openrouter/google/gemini-decision-2`
+  refuses a call without evidence, so an ablation or a control that cuts every
+  line is an opening there. Keep one line the answer cannot rest on, such as a
+  heading, out of every cut.
 - **A cut-off is yours.** It belongs to one model and one task, so set it in
   your own code, from cases whose answer you know. A probability is the model's
   own word, not how often it is right.
