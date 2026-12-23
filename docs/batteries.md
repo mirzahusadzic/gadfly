@@ -73,13 +73,14 @@ needs.
 
 ### The shipped batteries
 
-Six batteries come with Gadfly, and the guarantees in this section are
+Seven batteries come with Gadfly, and the guarantees in this section are
 theirs, not the protocol's. A battery of your own may do anything its code
 does.
 
 | Battery | Reads with | Guarantees and recorded provenance |
 |---|---|---|
 | `unified` | an LLM through the [unified model router](https://github.com/mirzahusadzic/unified-model-router), named as the router names its models | loopback, no tools, no proxy, no redirects, the router's deny data policy unless the exact model slug is listed under `trainsOnInputs`, checked at the router's `GET /health` before any call; refuses OpenAI slugs; `endpoints` pins up to 16 endpoints the router may use, through the router's own header; `fallback` and `thinkingBudget` keep a Claude model on Anthropic's API, the second with a fixed thinking budget; records the model, the provider the router reports or a single pinned endpoint's tag, and the route |
+| `decision` | a [decision model](#decision-models), which picks a label and writes nothing, through the same router's `POST /v1/decisions` | loopback, no tools, no proxy, no redirects; only models the router lists under `decisionModels` at its `GET /health`, checked before any call; asks only for endpoints that do not collect data, and takes no consent to train; `endpoints` as for `unified`; records the model and the provider the reply names, and the probability of each label |
 | `egemma` | Gemma through [eGemma](https://github.com/mirzahusadzic/egemma)'s `/judge` | loopback, no persona, no cache, paced to `GET /rate-limits`; caps time, tokens and bytes; records `model` and `revision`; optional frame pins are enforced; Gemma thinks first with `reasoning: true`; `EGemmaMaker`, the maker of a `crossing` or `branch`, writes through the same call |
 | `local-json` | any evaluator on this machine that answers JSON, at `battery.url` | loopback, no proxy, no redirects, no credentials; a whole-call deadline (`timeout`) and a size cap; records what the evaluator says served |
 | `tendora` | Tendora's engine server, from its demo package, at `battery.url`, asked again against the trial's statements | loopback, no proxy, no redirects, no credentials; read-only on the engine's side; a whole-call deadline and a size cap; records the engine's version, revision and packs |
@@ -97,6 +98,8 @@ Each shipped battery finds its service and its key on this machine:
 - **`unified`:** the router at `http://127.0.0.1:18766`, and its token from
   `CODEX_ROUTER_TOKEN`, else the router's own settings file. The router's
   `GET /v1/models` lists the models a frame may name.
+- **`decision`:** the same router and the same token. Its `GET /health` lists
+  the models a frame may name.
 - **`local-json`:** the frame's `battery.url`, and no key at all.
 - **`tendora`:** the frame's `battery.url`, the engine server's address, and
   no key.
@@ -199,6 +202,40 @@ one route; a refusal comes back as an opening that says why. A thinking
 budget keeps its calls there too. Name it for a new frame with a Claude
 reader; a frame without it reads as before.
 
+#### Decision models
+
+A decision model picks one of the options it is given, says how sure it was
+of each, and writes nothing. The `decision` battery asks one through the
+router, with one plain call a trial:
+
+```json
+"battery": {
+  "kind": "decision",
+  "model": "openrouter/google/gemini-decision-2",
+  "endpoints": ["google-vertex/global"]
+}
+```
+
+The line takes these three keys, and `endpoints` may be left out. The router
+lists the models it asks this way under `decisionModels` at `GET /health`; one
+that lists none needs an update.
+
+- **What is sent.** The trial's evidence, then the frame's instruction with the
+  input, and the labels by name alone. The model knows of a label only what the
+  instruction says of it.
+- **What comes back.** The option it picked is the label, however unsure it
+  was. The record's `raw` keeps the probability of each.
+- **A cut-off is yours.** It belongs to one model and one task, so set it in
+  your own code, from cases whose answer you know. A probability is the model's
+  own word, not how often it is right.
+- **One call a trial.** Two such models each gave the same answer to the same
+  text in 90 pairs of calls out of 90, so `quorum` and `agree` are best at 1.
+- **Firm says little here.** For the same reason `repeat`, `standing.stable`
+  and `gadfly firm` show only that the model repeats itself. Other words for
+  the same meaning, under `presentation`, are the harder test.
+- **No reason to ask for.** `gadfly ask` refuses such a frame. To learn why an
+  answer missed, read a frame with the same evidence through `unified`.
+
 #### Tendora's engine
 
 The `tendora` battery asks a saved question again against exactly the
@@ -251,6 +288,10 @@ consent, retention, credential and recording rules.
 | trains on what it reads | only when the frame names the model under `trainsOnInputs` | never | never | never | read as yes, unless it says |
 | verification | the model, the provider the router reports or a single pinned endpoint's tag, and the route; never a provider the router calls unknown | model and revision recorded; frame pins are enforced | what the evaluator reports under `served` | the engine's version, revision and packs, from its reply | unknown |
 
+The `decision` battery keeps the promises of the `unified` column, with one
+difference: it never trains, since the router asks only for endpoints that do
+not collect data and no frame can consent to another.
+
 `--withhold FILE`, or `withhold=` in Python, refuses before any call a frame
 whose prompts, instruction, labels or battery line hold text that must not
 leave this machine. Its `always` part binds every battery, and its `training`
@@ -288,7 +329,8 @@ usage, served
 ```
 
 `served` is what the service reports, not a statement of trust, and a local
-runner may leave it empty. The `unified` battery records the model the
+runner may leave it empty. The `decision` battery records the model and the
+provider the reply names. The `unified` battery records the model the
 response names, then the provider the router reports, or, for a call pinned to
 one endpoint, that endpoint's tag; a provider the router does not yet know is
 left out, never guessed. Then it records the route the router names, the
@@ -773,7 +815,8 @@ its note.
 ### Choosing a live quorum
 
 Use `standing.quorum` of at least 3 for a sampled critic, and choose `agree`
-before the run. More calls reduce sampling noise, but they do not make a
+before the run; a [decision model](#decision-models) repeats itself, and one call
+is enough. More calls reduce sampling noise, but they do not make a
 scorer that follows wording, or reacts to any cut, a valid one. A live run is
 evidence from one model and endpoint at one encounter, not a guarantee about
 that provider in general.

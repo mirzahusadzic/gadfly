@@ -27,7 +27,8 @@ and on GitHub. For narrative guidance start with
 - **[`midwife.recoil`](#midwiferecoil):** something found deep in a chain of
   frames, carried back up to the holes it fills, and asked until firm.
 - **`midwife.batteries.*`:** the shipped loopback batteries, two critics,
-  `local-json`, `tendora`, and `crossing`, which reads across a boundary.
+  `decision`, `local-json`, `tendora`, and `crossing`, which reads across a
+  boundary.
 - **[`midwife.cli`](#midwifecli):** the `gadfly` command, with plan, run,
   report, ask, stats, check-frame and portfolio.
 - **[`midwife.portfolio`](#midwifeportfolio):** several frames' verdicts
@@ -1957,6 +1958,14 @@ without fallbacks; none when the frame names none.
 pinned(frame)
 ```
 
+#### check_endpoints
+
+Refuse a battery.endpoints that is not 1 to 16 of the router's tags.
+
+```python
+check_endpoints(battery)
+```
+
 #### routing
 
 The router's headers that keep this frame's calls on Anthropic's API
@@ -2078,6 +2087,102 @@ check_cap(frame, cap)
 One call through the router: the prompt under the frame's
 instruction, answered to its schema; the label at the frame's
 pointer, or an opening that says why there is none.
+
+```python
+observe(frame, prompt, max_output_tokens)
+```
+<!-- end api -->
+
+<!-- api midwife.batteries.decision -->
+
+---
+
+### midwife.batteries.decision
+
+The decision battery: a decision model through the unified model router.
+
+A decision model picks one of the options it is given, says how sure it was of
+each, and writes nothing. The [unified model
+router](https://github.com/mirzahusadzic/unified-model-router) asks one at an
+address of its own, `POST /v1/decisions`, once a request, and hands the reply
+back as it came:
+
+```json
+"battery": {"kind": "decision",
+            "model": "openrouter/google/gemini-decision-2",
+            "endpoints": ["google-vertex/global"]}
+```
+
+Each call sends the trial's evidence as the state to judge, and one question:
+the frame's instruction, a line `---`, and the input. The options are the
+frame's labels, by name alone. The router's evidence gate sends a frame of this
+kind the same way, so a frame it takes reads the same here and there.
+
+What this battery promises, whatever the frame says:
+- it talks only to a router on this machine (loopback), with no proxy and no
+  redirect;
+- before the first call it checks that the router lists the frame's model under
+  `decisionModels` at `GET /health`, and refuses to run if not;
+- the address asks OpenRouter only for endpoints that do not collect data, so
+  nothing here can name a model that trains on what it reads;
+- the label is the option the model picked, whatever its probability: the
+  answer, its probabilities with it, is the record's raw, and a cut-off is the
+  caller's to set;
+- a question the provider declined, a pick that is no label of the frame, and a
+  call that failed are openings, and no call is made again;
+- each call has a deadline (`timeout` seconds for the whole answer) and a cap
+  on what it reads back; the budget's cap on output tokens is not sent, since
+  the model writes none;
+- each record names the model and the provider the reply names;
+- `endpoints` pins the endpoints the router may use, in order and without
+  fallbacks, as for the unified battery;
+- the router's token comes from the environment or the router's own env file
+  and is never logged, returned or recorded.
+
+It asks for no reason and reads none, so `gadfly ask` cannot ask it about a
+miss.
+
+#### payload
+
+The request body: the evidence as the state, and one question whose
+options are the frame's labels. The endpoints go in the router's header.
+
+```python
+payload(frame, prompt)
+```
+
+#### Decision
+
+`battery: {"kind": "decision", "model": "openrouter/google/gemini-decision-2"}`
+
+```python
+class Decision
+```
+
+##### Decision.trains
+
+Never: the address asks only for endpoints that do not collect data.
+
+```python
+trains(frame)
+```
+
+##### Decision.check
+
+Refuse, before any call, a frame this battery must not serve:
+another battery's, an unknown key, a model the router does not ask at
+this address, a prompt whose evidence cannot be told from its
+question, or no router token.
+
+```python
+check(frame)
+```
+
+##### Decision.observe
+
+One call through the router: the option the model picked, or an
+opening that says why there is none. The cap is not sent: a decision
+model writes nothing.
 
 ```python
 observe(frame, prompt, max_output_tokens)

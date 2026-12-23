@@ -60,7 +60,7 @@ flowchart TB
         end
         ST["<b>Your records</b><br/>file, database, fixture"]
         subgraph B["Batteries: one Protocol"]
-            UN["<b>unified</b><br/>an LLM critic"]
+            UN["<b>unified, decision</b><br/>a model that writes,<br/>or one that picks"]
             CR["<b>crossing, branch</b><br/>a maker and a reader"]
             EB["<b>egemma</b><br/>Gemma 4"]
             LJ["<b>local-json</b><br/>your evaluator"]

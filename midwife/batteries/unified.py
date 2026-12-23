@@ -159,6 +159,24 @@ def pinned(frame: Frame) -> dict[str, str]:
     return _pinned(frame.battery)
 
 
+def check_endpoints(battery: dict) -> None:
+    """Refuse a battery.endpoints that is not 1 to 16 of the router's tags."""
+    endpoints = battery.get("endpoints", ["any"])
+    if not (
+        isinstance(endpoints, list)
+        and endpoints
+        and all(isinstance(e, str) and e for e in endpoints)
+    ):
+        raise BatteryError("battery.endpoints lists the router's endpoint tags, in order")
+    if len(endpoints) > MAX_ENDPOINTS or any(
+        "," in e or any(c.isspace() or not c.isprintable() for c in e) for e in endpoints
+    ):
+        raise BatteryError(
+            f"battery.endpoints lists 1 to {MAX_ENDPOINTS} endpoint tags",
+            "each a tag the router knows, with no comma, space or control character in it",
+        )
+
+
 def _policy(battery: dict) -> dict[str, str]:
     return {} if consented(battery) else {"x-codex-router-data-policy": DATA_POLICY}
 
@@ -405,20 +423,7 @@ class Unified:
             )
         if "tools" in battery:  # any value, even an empty list: the critic sends none
             raise BatteryError("the critic sends no tools")
-        endpoints = battery.get("endpoints", ["any"])
-        if not (
-            isinstance(endpoints, list)
-            and endpoints
-            and all(isinstance(e, str) and e for e in endpoints)
-        ):
-            raise BatteryError("battery.endpoints lists the router's endpoint tags, in order")
-        if len(endpoints) > MAX_ENDPOINTS or any(
-            "," in e or any(c.isspace() or not c.isprintable() for c in e) for e in endpoints
-        ):
-            raise BatteryError(
-                f"battery.endpoints lists 1 to {MAX_ENDPOINTS} endpoint tags",
-                "each a tag the router knows, with no comma, space or control character in it",
-            )
+        check_endpoints(battery)
         if battery.get("reasoning") not in (None, *EFFORTS):
             raise BatteryError(f"battery.reasoning is one of {', '.join(EFFORTS)}")
         if battery.get("fallback") not in (None, *FALLBACKS):
