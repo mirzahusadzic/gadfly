@@ -603,7 +603,10 @@ One input's verdict: its category, each trial's agreed level (None
 where the quorum did not agree), the evidence for the category, and the
 obligations it leaves open. Where the frame names the labels this input's
 baseline may read, `expected` holds them and whether the baseline read
-one (`met`), beside the category and never changing it.
+one (`met`), beside the category and never changing it. Where the answer
+stayed at the frame's designated opening, `designated_opening` names that
+label, `designatedOpening` in JSON: the reader found something missing
+with nothing cut.
 
 ```python
 @dataclass
@@ -613,7 +616,8 @@ class Finding
 ##### Finding.as_dict
 
 The finding as a plain dict, with `expected` only where the frame
-names one, its labels a list of their own.
+names one, its labels a list of their own, and `designatedOpening`
+only where the answer stayed there.
 
 ```python
 as_dict()

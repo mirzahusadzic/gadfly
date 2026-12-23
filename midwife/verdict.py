@@ -73,7 +73,10 @@ class Finding:
     where the quorum did not agree), the evidence for the category, and the
     obligations it leaves open. Where the frame names the labels this input's
     baseline may read, `expected` holds them and whether the baseline read
-    one (`met`), beside the category and never changing it."""
+    one (`met`), beside the category and never changing it. Where the answer
+    stayed at the frame's designated opening, `designated_opening` names that
+    label, `designatedOpening` in JSON: the reader found something missing
+    with nothing cut."""
 
     input: str
     category: str
@@ -81,11 +84,16 @@ class Finding:
     evidence: list[str] = field(default_factory=list)
     obligations: list[str] = field(default_factory=list)
     expected: dict[str, Any] | None = None
+    designated_opening: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         """The finding as a plain dict, with `expected` only where the frame
-        names one, its labels a list of their own."""
+        names one, its labels a list of their own, and `designatedOpening`
+        only where the answer stayed there."""
         kept = self.__dict__.copy()
+        opening = kept.pop("designated_opening")
+        if opening is not None:
+            kept["designatedOpening"] = opening
         if kept["expected"] is None:
             del kept["expected"]
         else:
@@ -204,8 +212,32 @@ def judge(frame: Frame, records: list[dict[str, Any]]) -> list[Finding]:
         if may is not None:  # a prediction read beside the category, never changing it
             # a list of its own: the frame read once is shared, and never changes
             finding.expected = {"labels": list(may), "met": levels.get("baseline") in may}
+        finding.designated_opening = _stayed_open(frame, finding, samples)
         findings.append(finding)
     return findings
+
+
+def _stayed_open(
+    frame: Frame, finding: Finding, samples: dict[str, list[str | None]]
+) -> str | None:
+    """The frame's designated opening, the one label under `allowed.bypass`,
+    where the answer was not carried and stayed there: every trial has its
+    level, no session split under `stable`, and each trial that leaves the
+    anchors in place and as they mean reads that label. None otherwise, and
+    where the bypass allows several labels, since one may be a real answer."""
+    allowed = _read_once(frame)["allowed"].get("bypass")
+    if finding.category in (CARRIED, OUTSIDE):
+        return None
+    if not isinstance(allowed, list) or len(allowed) != 1:  # an order's side names no one label
+        return None
+    levels = finding.levels
+    if any(v is None and not t.startswith("ablation-") for t, v in levels.items()):
+        return None
+    if _read_once(frame)["standing"].get("stable") and _split(samples):
+        return None
+    harmless = ("baseline", "repeat", "presentation", "placement")
+    stayed = {v for t, v in levels.items() if t in harmless or t.startswith("sham-")}
+    return allowed[0] if stayed == {allowed[0]} else None
 
 
 def _unasked(

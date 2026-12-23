@@ -48,7 +48,8 @@ These fragments are from `examples/upgrade.json`, the frame
 - **Designated opening:** in the essay, the typed result a reader should
   give without the connection; Gadfly reads it as the labels
   `allowed.bypass` names, apart from the openings a failed or unreadable call
-  returns.
+  returns. A finding whose answer stayed at the only such label names it as
+  `designatedOpening`.
 - **Quorum and agree:** how many times each trial is asked, and how many
   answers must be alike to give it a level.
 - **Materialized:** a declaration that the observation is the form the

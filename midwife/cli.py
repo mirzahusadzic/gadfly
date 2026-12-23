@@ -295,6 +295,10 @@ def render_report(frame, records: list[dict[str, Any]]) -> str:
         rows.append(f"{finding.input}: {finding.category}")
         if finding.expected is not None:
             rows.append(f"  expected: {_expected(finding)}")
+        if finding.designated_opening is not None:
+            rows.append(
+                f"  designated opening: {finding.designated_opening}, and the answer stayed there"
+            )
         rows.extend(f"  level {trial}: {level}" for trial, level in finding.levels.items())
         rows.extend(f"  evidence: {line}" for line in finding.evidence)
         rows.extend(f"  obligation: {line}" for line in finding.obligations)
@@ -1508,6 +1512,11 @@ def command_firm(args) -> int:
     for finding in asked.findings:
         if finding.expected is not None:
             print(f"{plain(finding.input)} expected {_expected(finding)}")
+        if finding.designated_opening is not None:
+            print(
+                f"{plain(finding.input)} stayed at the designated opening, "
+                f"{finding.designated_opening}"
+            )
     for x, read in asked.steps.items():
         if read["remade"]:
             trials = ", ".join(plain(trial) for trial in read["remade"])

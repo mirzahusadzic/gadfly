@@ -14,6 +14,8 @@ and until then uv answers that it does not exist. Wait a few minutes, then
 
 No rule or hash changes, and every kept run reads as before. The `decision` battery is new: `--battery midwife.batteries.decision:Decision`, or `Decision()` in Python, asks a model that picks a label and writes nothing, one call a trial ([decision models](batteries.md#decision-models)). It needs a router whose `GET /health` lists `decisionModels`, and a frame that does not name it is read as before.
 
+A report now says where an answer that was not carried stayed at the one label `allowed.bypass` names, such as `unclear` ([an answer at the designated opening](reading-a-verdict.md#an-answer-at-the-designated-opening)). The finding then has `designatedOpening` in `--json` and `designated_opening` in Python, and `report` and `firm` print a line for it. No category changes, and other findings print as before, though `dataclasses.asdict` shows the field as `None`.
+
 Two fixes concern the Turkish letters `ı` and `İ`, and one concerns frames of the wrong shape.
 
 - **A withheld name is held in every case.** `Yıldız` in a withhold set let `YILDIZ` through, and `İpek` let `ipek` and `IPEK` through ([withhold text](command-line.md#withhold-text)). If a set lists such a name, check what earlier runs sent, since a call already made cannot be taken back.

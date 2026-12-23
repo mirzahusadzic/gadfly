@@ -208,6 +208,30 @@ the next frame: supply what it names as a new frame, and keep it only if
 
 ---
 
+### An answer at the designated opening
+
+`allowed.bypass` names what a reader may say once the connection is cut. Where
+it names one label alone, such as `unclear`, that is the frame's [designated
+opening](glossary.md#the-frame). Where an answer is not carried and stayed at
+that label, the reader found something missing with nothing cut, and the
+report says so.
+
+- **What `report` says:** under the input, `designated opening: unclear, and
+  the answer stayed there`. `firm` says it under its last line.
+- **What a caller reads:** the finding's `designatedOpening`, such as
+  `"unclear"`, and `designated_opening` in Python. A finding that did not stay
+  there has no such key.
+- **When it is said:** every trial has a level, no session split under
+  `stable`, and the baseline, the repeat, the presentation, the placement and
+  every sham read that label. Where the bypass allows several labels, none is
+  named, since one of them may be a real answer.
+- **What to do with it:** ask a person what is missing, and add the reply to a
+  new frame as evidence of its own.
+- **What it is not:** a category, which it never changes, nor the `opening` of
+  a record, which says why a call gave no label.
+
+---
+
 ### Several inputs
 
 `overall` keeps each input's category and evidence, and names one category for
