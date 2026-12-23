@@ -394,6 +394,31 @@ def test_a_word_may_begin_or_end_in_a_sign(text, mapping, renamed):
     assert rename(text, mapping) == renamed
 
 
+@pytest.mark.parametrize(
+    "text, mapping, renamed",
+    [
+        # "İ".lower() is two characters, which do not find it again
+        ("from İstanbul to İzmir", (("İstanbul", "Ankara"),), "from Ankara to İzmir"),
+        ("istanbul, ISTANBUL", (("İstanbul", "Ankara"),), "Ankara, ANKARA"),
+        ("from İstanbul", (("istanbul", "Ankara"),), "from Ankara"),
+        ("İz, iz", (("İz", "one"), ("iz", "two")), "One, two"),  # each its own, as written
+        ("the İzmir road", (("İzmir", "A"), ("İzmir road", "B")), "the B"),  # the longest first
+    ],
+)
+def test_a_word_with_a_dotted_capital_i_is_renamed(text, mapping, renamed):
+    assert rename(text, mapping) == renamed
+
+
+def test_every_letter_is_renamed_where_a_word_holds_it():
+    letters = [c for c in map(chr, range(0x110000)) if c.isalnum()]
+    missed = []
+    for at in range(0, len(letters), 64):
+        words = [f"x{c}y{n}" for n, c in enumerate(letters[at : at + 64])]
+        given = rename(" ".join(words), tuple((word, "new") for word in words)).split(" ")
+        missed += [word for word, new in zip(words, given, strict=True) if new.lower() != "new"]
+    assert missed == []
+
+
 def test_an_inversion_may_end_in_a_sign(raw):
     raw["body"]["spans"][1]["text"] = (
         "A refund requires a receipt; refunds dropped by 20% after it."
