@@ -288,7 +288,7 @@ def parse(raw: dict[str, Any]) -> Frame:
     anchors = tuple(need("anchors", list))
     if not anchors and not raw.get("holes"):  # holes stand in while a piece is awaited
         raise FrameError("a relation rests on at least one anchor")
-    missing = [anchor for anchor in anchors if anchor not in known]
+    missing = [anchor for anchor in anchors if not _names(anchor, known)]
     if missing:
         raise FrameError(
             f"the body has no span {quoted(missing)}", "anchors name spans of the body"
@@ -564,11 +564,15 @@ def _check_source(span: str, text: str, source: Any) -> None:
         )
 
 
+def _names(value: Any, known: set[str]) -> bool:
+    """Whether a value is the id of a span the body has: a list or an object
+    is none, and cannot be looked up."""
+    return isinstance(value, str) and value in known
+
+
 def _check_sham_kind(pools: Any, spans: tuple[Span, ...], anchors: tuple[str, ...]) -> None:
     """A sham's `kind`, when given: anchors mapped to the kind of span their
     shams are drawn from instead of their own, each a kind the body has."""
-    if pools is None:
-        return
     if not (
         isinstance(pools, dict)
         and pools
@@ -609,7 +613,7 @@ def _check_interventions(
         if not isinstance(value, list) or not value:
             raise FrameError(f"{key} lists the spans it removes")
         for span_id in value:
-            if span_id not in known:
+            if not _names(span_id, known):
                 raise FrameError(f"{key} names span {span_id!r}, which is not in the body")
         if len(set(value)) != len(value):
             raise FrameError(f"{key} names a span twice")
@@ -635,7 +639,8 @@ def _check_interventions(
             raise FrameError(
                 "sham is true, or a number of draws, at least 1, with an optional kind"
             )
-        _check_sham_kind(sham.get("kind"), spans, anchors)
+        if "kind" in sham:
+            _check_sham_kind(sham["kind"], spans, anchors)
     presentation = interventions.get("presentation")
     if presentation is not None and not (
         isinstance(presentation, dict)
@@ -654,7 +659,7 @@ def _check_interventions(
                 "placement moves one span after another", "name them as span and after"
             )
         for span_id in placement.values():
-            if span_id not in known:
+            if not _names(span_id, known):
                 raise FrameError(f"placement names span {span_id!r}, which is not in the body")
         if placement["span"] == placement["after"]:
             raise FrameError("placement moves a span after another span, not itself")

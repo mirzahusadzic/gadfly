@@ -62,6 +62,7 @@ def test_a_frame_is_hashed_whole_and_any_coordinate_changes_it(raw):
         (lambda r: r["interventions"].update(control=["r9"]), "control names span"),
         (lambda r: r["interventions"].update(sham={"draws": 1, "kinds": {}}), "sham is true"),
         (lambda r: r["interventions"].update(sham={"draws": 1, "kind": "note"}), "sham kind maps"),
+        (lambda r: r["interventions"].update(sham={"draws": 1, "kind": None}), "sham kind maps"),
         (
             lambda r: r["interventions"].update(sham={"draws": 1, "kind": {"r9": "note"}}),
             "no anchor",
@@ -538,6 +539,30 @@ def test_a_frame_that_is_no_json_object_is_refused(value):
 )
 def test_a_part_of_the_wrong_shape_is_refused_by_what_it_should_be(raw, change, message):
     change(raw)
+    with pytest.raises(FrameError, match=f"^{re.escape(message)}"):
+        parse(raw)
+
+
+@pytest.mark.parametrize("odd", [[], {}, ["r2"], {"id": "r2"}, 1, None], ids=repr)
+@pytest.mark.parametrize(
+    "put, message",
+    [
+        (lambda r, odd: r.update(anchors=["r2", odd]), "the body has no span"),
+        (lambda r, odd: r["interventions"].update(bypass=[odd]), "bypass names span"),
+        (lambda r, odd: r["interventions"].update(control=["r2", odd]), "control names span"),
+        (lambda r, odd: r["interventions"].update(cumulative=["r2", odd]), "cumulative names span"),
+        (
+            lambda r, odd: r["interventions"].update(placement={"span": odd, "after": "r1"}),
+            "placement names span",
+        ),
+        (
+            lambda r, odd: r["interventions"].update(placement={"span": "r2", "after": odd}),
+            "placement names span",
+        ),
+    ],
+)
+def test_what_is_no_id_is_refused_where_a_span_is_named(raw, put, message, odd):
+    put(raw, odd)  # a list or an object cannot be looked up
     with pytest.raises(FrameError, match=f"^{re.escape(message)}"):
         parse(raw)
 

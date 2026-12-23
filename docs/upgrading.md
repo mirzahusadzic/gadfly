@@ -12,10 +12,11 @@ and until then uv answers that it does not exist. Wait a few minutes, then
 
 ### To 0.20.2, not yet released
 
-No rule or hash changes, and every kept run reads as before.
+No rule or hash changes, and every kept run reads as before. Two fixes concern the Turkish letters `ı` and `İ`, and one concerns frames of the wrong shape.
 
 - **A withheld name is held in every case.** `Yıldız` in a withhold set let `YILDIZ` through, and `İpek` let `ipek` and `IPEK` through ([withhold text](command-line.md#withhold-text)). If a set lists such a name, check what earlier runs sent, since a call already made cannot be taken back.
 - **A word written with `İ` is renamed.** In `presentation`, `inversion` and `inputInversion`, `İstanbul` found nothing, so where another word changed too, the trial ran with less changed than the frame said. Such a frame keeps its hash and now sends other text in those trials, so run it again. Its old records are refused where the word stands in the evidence, and still read where it stands in the question alone.
+- **A frame of the wrong shape is a `FrameError`.** A list or an object where a span is named, in `anchors`, `bypass`, `control`, `cumulative` or `placement`, raised a `TypeError`, and a null `sham.kind` an `AttributeError`.
 
 ---
 
