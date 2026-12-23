@@ -53,7 +53,7 @@ class Part:
     def kinds(self, text: str) -> list[str]:
         """The kinds of withheld text `text` holds: a name, a line, a pattern."""
         found = []
-        if self.named is not None and self.named.search(text.casefold()):
+        if self.named is not None and self.named.search(_folded(text)):
             found.append("a name")
         if self.lines and any(digest in self.lines for digest in _line_digests(text)):
             found.append("a line")
@@ -89,6 +89,13 @@ class Held:
     def as_dict(self) -> dict[str, str]:
         """The place as JSON: its trial, input, kind and part."""
         return {"trial": self.trial, "input": self.input, "kind": self.kind, "part": self.part}
+
+
+def _folded(text: str) -> str:
+    """Text as names are matched in any case: folded, and the Turkish "ı" and
+    "İ" read as "i". Folding keeps them apart from it, though "I" is the
+    capital of "ı", and "i" the small letter of "İ"."""
+    return text.casefold().replace("i\u0307", "i").replace("ı", "i")
 
 
 def normal(line: str) -> str:
@@ -158,7 +165,7 @@ def _part(value: Any, path: str | None) -> Part:
                 f"Python's re module said {str(error)!r}",
             ) from None
     names = tuple(lists["names"])
-    folded = sorted({name.casefold() for name in names}, key=len, reverse=True)
+    folded = sorted({_folded(name) for name in names}, key=len, reverse=True)
     union = "|".join(re.escape(name) for name in folded)
     # matched in full case folding, so Straße holds STRASSE back too
     matcher = re.compile(rf"(?<!\w)(?:{union})(?!\w)") if names else None

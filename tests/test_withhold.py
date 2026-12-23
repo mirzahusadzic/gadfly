@@ -184,6 +184,26 @@ def test_a_name_is_held_in_every_case_folding(raw):
     assert not withheld(planted(raw, "Strassen require a receipt."), held)
 
 
+@pytest.mark.parametrize("name", ["İpek Yıldız", "ipek yıldız", "IPEK YILDIZ", "İPEK YILDIZ"])
+@pytest.mark.parametrize("text", ["İpek Yıldız", "ipek yildiz", "IPEK YILDIZ", "İPEK YILDIZ"])
+def test_a_name_with_a_turkish_i_is_held_in_every_case(raw, name, text):
+    # the capital of "ı" is "I" and the small letter of "İ" is "i", which case
+    # folding keeps apart from "ı" and "İ", so YILDIZ went out past Yıldız
+    held = withhold(always={"names": [name]})
+    assert withheld(planted(raw, f"{text} requires a receipt."), held)
+    assert not withheld(planted(raw, f"{text}s requires a receipt."), held)
+
+
+def test_no_letter_lets_a_name_through_in_another_case():
+    through = []
+    for c in map(chr, range(0x110000)):
+        others = {c.upper(), c.lower(), c.title(), c.swapcase()} - {c}
+        if c.isalpha() and others:
+            held = withhold(always={"names": [f"x{c}y"]}).always
+            through += [(c, other) for other in others if not held.kinds(f"x{other}y")]
+    assert through == []
+
+
 def test_a_refusal_names_a_withheld_id_by_its_place(raw, tmp_path, capsys):
     # pass 16 R2: an id the set withholds is never said, in text or JSON
     raw = json.loads(REFUND.read_text(encoding="utf-8"))

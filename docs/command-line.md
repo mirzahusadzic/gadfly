@@ -176,7 +176,8 @@ together: `two records for` that call.
 `--withhold FILE` on `run`, `firm` and `check-frame` names text that must not
 leave this machine. The file has two parts, each listing `names` (whole words,
 any case), `lines` (the SHA-256 of a line's words joined by single spaces) and
-`patterns` (Python regular expressions):
+`patterns` (Python regular expressions). In a name, the Turkish `ı` and `İ`
+count as `i`, so `Yıldız` holds `YILDIZ` back too:
 
 ```json
 {"always": {"patterns": ["sk-[A-Za-z0-9]{20,}"]},
