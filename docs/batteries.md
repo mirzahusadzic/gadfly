@@ -292,6 +292,12 @@ The `decision` battery keeps the promises of the `unified` column, with one
 difference: it never trains, since the router asks only for endpoints that do
 not collect data and no frame can consent to another.
 
+The deny policy acts where the router can choose an endpoint, on OpenRouter. A
+router that holds an OpenAI key of its own sends an `openrouter/openai/` model
+to OpenAI's API, where the policy adds nothing and OpenAI's own terms hold. The
+record then says `route openai-api`, and `endpoints` keeps such a call on
+OpenRouter.
+
 `--withhold FILE`, or `withhold=` in Python, refuses before any call a frame
 whose prompts, instruction, labels or battery line hold text that must not
 leave this machine. Its `always` part binds every battery, and its `training`

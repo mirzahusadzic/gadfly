@@ -1903,8 +1903,11 @@ What this battery promises, whatever the frame says:
   (`X-Codex-Router-Data-Policy: deny`) unless the frame names that exact model
   under `battery.trainsOnInputs`, so the router refuses a model it declares
   training-tier, before anything is sent upstream, and that call is an
-  opening, and reaches only endpoints that keep no data; before the first call it checks that the
-  router lists the policy at `GET /health`, and refuses to run if not;
+  opening, and on OpenRouter reaches only endpoints that keep no data; before the
+  first call it checks that the router lists the policy at `GET /health`, and
+  refuses to run if not. A router with an OpenAI key of its own sends an
+  `openrouter/openai/` model to OpenAI's API, where OpenAI's terms hold and the
+  policy adds nothing, unless `endpoints` keeps it on OpenRouter;
 - it uses no proxy and follows no redirect, so the body and the token go to
   the loopback address named and nowhere else;
 - each call has a deadline (`timeout` seconds for the whole answer), the

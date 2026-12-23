@@ -155,6 +155,26 @@ These keys hold what the reader reads and what it may answer.
 | `observe.order` | no | the labels, in order | needed for `lower` and `higher` in `allowed` |
 | any other `observe` key | no | your battery's choice | read by your battery only |
 
+#### How many lines to give
+
+Give a question the lines it rests on, the lines that explain their words, and
+enough others of the same kind for the shams to cut. Lines that belong to other
+questions can do harm.
+
+- **Long claims suffer, short ones mostly do not.** One reader was asked ten
+  claims about a law, each with all 21 lines. Eight were read right in at least
+  35 of 36 calls. The other two take several steps, and came to 16 and 2.
+- **With only their own lines, both came to 35.** A model had pointed at the
+  lines each claim needs, and the claims were not reworded.
+- **Narrow questions can be sure and wrong.** Over 30 real cases, one question
+  for each line gave 27 right, none open and 3 wrong. One claim over all the
+  lines pointed at gave 22 right, 8 open and none wrong. All three wrong
+  answers were a "no", so where that is costly, have a person look.
+
+All of it was read by one model, GPT-6 Luna without thinking, and on the 30
+cases the shape of the question changed too. Another reader or another text may
+need something else, so try a claim with fewer lines before you reword it.
+
 #### The trials and the reading
 
 These keys choose the trials and how their answers are read.
